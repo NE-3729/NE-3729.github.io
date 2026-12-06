@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0a">
+<title>Coffee Recipe · 深色方案对比</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#0c0b0a;color:#ddd6cb;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.5;padding:26px 16px 60px;
+}
+.wrap{max-width:760px;margin:0 auto}
+.intro h1{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:600;color:#f0e9df;margin-bottom:8px}
+.intro p{font-size:13.5px;color:#8f857a;margin-bottom:6px}
+.intro .tip{font-size:12.5px;color:#6f665d;margin-top:12px;padding:10px 12px;border:1px dashed #2e2a26;border-radius:10px}
+
+.fmt{
+  margin-top:26px;border-radius:18px;padding:20px 18px 22px;
+  background:var(--fmt-bg);
+  border:1px solid rgba(255,255,255,.055);
+  box-shadow:0 10px 30px -20px rgba(0,0,0,.8);
+}
+.fmt h2{font-size:14px;font-weight:750;letter-spacing:.02em;color:var(--card-ink)}
+.fmt h2 span{color:var(--accent);margin-right:7px}
+.fmt .lede{font-size:12.5px;color:var(--muted);margin:6px 0 16px;line-height:1.55}
+.fmt .trade{font-size:12px;color:var(--muted);opacity:.85;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.05)}
+.fmt .trade b{color:var(--card-ink);font-weight:650}
+
+.catlabel{
+  display:flex;align-items:center;gap:12px;
+  font-size:11px;font-weight:800;letter-spacing:.11em;color:var(--muted);
+  margin-bottom:11px;
+}
+.catlabel::before,.catlabel::after{content:"";flex:1;height:1px}
+.catlabel::before{background:linear-gradient(90deg,transparent,var(--hair))}
+.catlabel::after{background:linear-gradient(90deg,var(--hair),transparent)}
+
+.cards{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:430px){.cards{grid-template-columns:1fr 1fr 1fr}}
+
+.card{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:64px;padding:18px 12px;
+  background:var(--card-bg);
+  border:1px solid var(--card-line);
+  border-radius:14px;
+  font-size:14.5px;font-weight:650;color:var(--card-ink);
+  text-align:center;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+
+/* ============ A 满宽柔色底线 ============ */
+.f-a{
+  --fmt-bg:#1c1713; --card-bg:#262019; --card-line:rgba(255,255,255,.07);
+  --card-ink:#f2ece3; --muted:#8d7f71; --hair:rgba(255,255,255,.10);
+  --accent:#c08a5a; --iced:#6d9bd1; --hot:#c97a5c;
+}
+.f-a .card.both::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,var(--iced) 0 50%,var(--hot) 50% 100%);
+}
+.f-a .card.single.cold::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--iced)}
+.f-a .card.single.hot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--hot)}
+
+/* ============ B 左右半区底色差，无彩线 ============ */
+.f-b{
+  --fmt-bg:#1a1613; --card-bg:#211c17; --card-line:rgba(255,255,255,.06);
+  --card-ink:#f0e9df; --muted:#8a7d70; --hair:rgba(255,255,255,.09);
+  --accent:#c08a5a;
+}
+.f-b .card.both{
+  background:
+    linear-gradient(90deg, rgba(112,152,200,.13) 0 50%, rgba(203,124,84,.13) 50% 100%),
+    var(--card-bg);
+}
+.f-b .card.single::before{
+  content:"";position:absolute;top:10px;left:11px;width:7px;height:7px;border-radius:50%;
+}
+.f-b .card.single.cold::before{background:#7e9dc4;box-shadow:0 0 0 3px rgba(126,157,196,.12)}
+.f-b .card.single.hot::before{background:#c08868;box-shadow:0 0 0 3px rgba(192,136,104,.12)}
+
+/* ============ C 两端渐隐的细线 ============ */
+.f-c{
+  --fmt-bg:#121214; --card-bg:#1b1b1f; --card-line:rgba(255,255,255,.065);
+  --card-ink:#e9e7e4; --muted:#7f7f86; --hair:rgba(255,255,255,.10);
+  --accent:#8e9aa8; --iced:#5b8dd6; --hot:#d4726a;
+}
+.f-c .card.both::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--iced) 22% 50%,var(--hot) 50% 78%,transparent);
+}
+.f-c .card.single.cold::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--iced) 30% 70%,transparent);
+}
+.f-c .card.single.hot::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--hot) 30% 70%,transparent);
+}
+
+/* ============ D 角落双色点 ============ */
+.f-d{
+  --fmt-bg:#141110; --card-bg:#1f1a17; --card-line:rgba(255,255,255,.06);
+  --card-ink:#f5efe6; --muted:#877a6d; --hair:rgba(255,255,255,.09);
+  --accent:#c08a5a;
+}
+.f-d .card.both::before,
+.f-d .card.both::after{
+  content:"";position:absolute;bottom:9px;width:6px;height:6px;border-radius:50%;
+}
+.f-d .card.both::before{left:11px;background:#7f93a8}
+.f-d .card.both::after{right:11px;background:#b5715a}
+.f-d .card.single::before{
+  content:"";position:absolute;bottom:9px;left:11px;width:6px;height:6px;border-radius:50%;
+}
+.f-d .card.single.cold::before{background:#7f93a8}
+.f-d .card.single.hot::before{background:#b5715a}
+
+footer{margin-top:34px;text-align:center;font-size:12px;color:#5d564e}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <h1>深色方案对比</h1>
+    <p>四个方案都用同一个深色基底方向，差别在「冰热怎么编码」。</p>
+    <p class="tip">每块里三张卡：双边（拿铁）、仅冰（Dirty得体）、仅热（澳白）。先看哪个顺眼，再决定细节。</p>
+  </div>
+
+  <!-- A -->
+  <section class="fmt f-a">
+    <h2><span>A</span>柔色底线</h2>
+    <p class="lede">结构不动，只把蓝红降到和咖啡色系同一个饱和度。冰是雾蓝，热是陶土红。</p>
+    <div class="catlabel">经典意式</div>
+    <div class="cards">
+      <div class="card both">拿铁</div>
+      <div class="card single cold">Dirty得体</div>
+      <div class="card single hot">澳白</div>
+    </div>
+    <p class="trade"><b>取舍：</b>改动最小，你昨天确认过的结构全部保留。但说到底还是「两条颜色线贴在暖色卡片上」，只是不那么吵了。</p>
+  </section>
+
+  <!-- B -->
+  <section class="fmt f-b">
+    <h2><span>B</span>左右半区色差</h2>
+    <p class="lede">彻底不用彩色线。双边卡左半边罩一层冷调、右半边罩一层暖调，像光从左到右打过来。单边卡用角落里一个小圆点。</p>
+    <div class="catlabel">经典意式</div>
+    <div class="cards">
+      <div class="card both">拿铁</div>
+      <div class="card single cold">Dirty得体</div>
+      <div class="card single hot">澳白</div>
+    </div>
+    <p class="trade"><b>取舍：</b>最协调，深色下几乎看不出「有颜色」。但也最不明显——忙的时候可能一眼扫不出哪半是冰。</p>
+  </section>
+
+  <!-- C -->
+  <section class="fmt f-c">
+    <h2><span>C</span>两端渐隐的细线</h2>
+    <p class="lede">线还在，但变细到 2px，而且两端淡出、只有中间一段有色。像一条发光的缝，不是贴在卡片上的色条。</p>
+    <div class="catlabel">经典意式</div>
+    <div class="cards">
+      <div class="card both">拿铁</div>
+      <div class="card single cold">Dirty得体</div>
+      <div class="card single hot">澳白</div>
+    </div>
+    <p class="trade"><b>取舍：</b>比 A 精致，红蓝依然能分辨。代价是线变细后，在强光下可能看不清，而且颜色仍是冷蓝 + 珊瑚红，不算完全融入。</p>
+  </section>
+
+  <!-- D -->
+  <section class="fmt f-d">
+    <h2><span>D</span>角落双色点</h2>
+    <p class="lede">最克制。卡片完全中性，只在底部两个角各放一个 6px 小点：左下蓝灰、右下陶土。单边卡只放一个。</p>
+    <div class="catlabel">经典意式</div>
+    <div class="cards">
+      <div class="card both">拿铁</div>
+      <div class="card single cold">Dirty得体</div>
+      <div class="card single hot">澳白</div>
+    </div>
+    <p class="trade"><b>取舍：</b>最干净，深色下几乎没有色彩噪音。但小点在手机强光、或者手上有水汽的时候容易看不见，辨识成本最高。</p>
+  </section>
+
+  <footer>选一个方向，我再把正式页面改过去</footer>
+</div>
+</body>
+</html>
