@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#08080c" />
+<title>我的工具</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>" />
+<style>
+  :root{
+    --bg:#08080c;
+    --surface:#12131a;
+    --surface-2:#191a23;
+    --line:#23252f;
+    --text:#eceef4;
+    --muted:#8b8fa3;
+    --accent:#7c9cff;
+    --accent-2:#6ee7b7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(124,156,255,.16), transparent 60%),
+      radial-gradient(900px 500px at 90% 110%, rgba(110,231,183,.10), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.5;
+    padding:calc(env(safe-area-inset-top) + 48px) 20px calc(env(safe-area-inset-bottom) + 48px);
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  header{margin-bottom:40px}
+  h1{font-size:clamp(28px,6vw,40px);font-weight:650;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:10px;color:var(--muted);font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  a.card{
+    display:block;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--line);border-radius:18px;padding:22px;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+    position:relative;overflow:hidden;
+  }
+  a.card::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(400px 120px at 50% 0%,rgba(124,156,255,.12),transparent 70%);
+    opacity:0;transition:opacity .18s ease;pointer-events:none;
+  }
+  a.card:hover{transform:translateY(-3px);border-color:#3a3d4d;box-shadow:0 12px 32px -12px rgba(0,0,0,.7)}
+  a.card:hover::after{opacity:1}
+  a.card:active{transform:translateY(-1px) scale(.995)}
+  .ico{font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:16px}
+  .name{font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .desc{margin-top:6px;color:var(--muted);font-size:13.5px}
+  .tag{display:inline-block;margin-top:14px;font-size:11px;letter-spacing:.04em;color:var(--accent);border:1px solid rgba(124,156,255,.28);background:rgba(124,156,255,.08);padding:3px 9px;border-radius:999px}
+  footer{margin-top:56px;color:#5d606f;font-size:12px;text-align:center}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>我的<span>工具</span></h1>
+    <p class="sub">任何设备打开就能用</p>
+  </header>
+  <main class="grid" id="grid"></main>
+  <footer>NE-3729 · GitHub Pages</footer>
+</div>
+<script>
+  const TOOLS = [
+    { icon: "🎮", name: "2048", desc: "数字合并小游戏", url: "/2048/", tag: "游戏" }
+  ];
+  const grid = document.getElementById("grid");
+  for (const t of TOOLS) {
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = t.url;
+    a.innerHTML =
+      '<div class="ico">' + t.icon + "</div>" +
+      '<div class="name">' + t.name + "</div>" +
+      '<div class="desc">' + t.desc + "</div>" +
+      (t.tag ? '<div class="tag">' + t.tag + "</div>" : "");
+    grid.appendChild(a);
+  }
+</script>
+</body>
+</html>
