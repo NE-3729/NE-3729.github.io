@@ -14,9 +14,9 @@
   --ink-3:#a3958a;
   --line:#e6dccf;
   --iced:#1f6feb;
-  --iced-bg:#eaf2ff;
-  --hot:#c2410c;
-  --hot-bg:#fdeee6;
+  --iced-bg:#e8f1ff;
+  --hot:#dc2626;
+  --hot-bg:#feecec;
   --r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -51,16 +51,16 @@ h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
 #q:focus{border-color:#c9b8a4;box-shadow:0 0 0 3px rgba(196,167,133,.14)}
 
 /* ---------- categories ---------- */
-.cat{margin-top:22px}
+.cat{margin-top:24px}
 .cat h2{
-  font-size:11.5px;font-weight:750;letter-spacing:.11em;color:var(--ink-3);
-  margin-bottom:9px;padding-left:1px;
+  text-align:center;font-size:13px;font-weight:800;letter-spacing:.07em;
+  color:var(--ink-2);margin:0 0 11px;
 }
 .grid{display:grid;grid-template-columns:1fr;gap:8px}
 @media (min-width:380px){.grid{grid-template-columns:1fr 1fr}}
 @media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
 
-/* ---------- drink card: left = iced, right = hot ---------- */
+/* ---------- drink card ---------- */
 .drink{
   position:relative;display:flex;align-items:center;justify-content:center;
   background:var(--card);border:1px solid var(--line);border-radius:var(--r);
@@ -69,26 +69,33 @@ h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
 }
 .drink .nm{
   position:relative;z-index:2;pointer-events:none;
-  text-align:center;padding:19px 14px;font-size:15px;font-weight:650;
+  text-align:center;padding:21px 14px 22px;font-size:15px;font-weight:650;
   letter-spacing:-.01em;line-height:1.32;
 }
-.drink .half{
+/* two-sided: left half = iced, right half = hot, no divider */
+.drink.both .half{
   position:absolute;top:0;bottom:0;width:50%;z-index:1;
   border:0;background:none;font:inherit;cursor:pointer;padding:0;
   transition:background .12s;
 }
-.drink .half.cold{left:0;border-right:1px solid rgba(230,220,207,.7)}
-.drink .half.hot{right:0}
-.drink .half.cold:active{background:var(--iced-bg)}
-.drink .half.hot:active{background:var(--hot-bg)}
-.drink .half .mark{
-  position:absolute;top:5px;font-size:9.5px;font-weight:800;letter-spacing:.08em;opacity:.85;
+.drink.both .half.cold{left:0}
+.drink.both .half.hot{right:0}
+.drink.both .half.cold:active{background:var(--iced-bg)}
+.drink.both .half.hot:active{background:var(--hot-bg)}
+/* one-sided: whole card is the button */
+.drink.single .hit{
+  position:absolute;inset:0;z-index:1;border:0;background:none;
+  cursor:pointer;padding:0;transition:background .12s;
 }
-.drink .half.cold .mark{left:8px;color:var(--iced)}
-.drink .half.hot .mark{right:8px;color:var(--hot)}
-.drink .half:disabled{cursor:not-allowed;background:repeating-linear-gradient(135deg,transparent,transparent 5px,rgba(163,149,138,.07) 5px,rgba(163,149,138,.07) 10px)}
-.drink .half:disabled .mark{color:var(--ink-3)}
-.drink .half:disabled{opacity:.5}
+.drink.single.cold .hit:active{background:var(--iced-bg)}
+.drink.single.hot .hit:active{background:var(--hot-bg)}
+/* bottom colour bar: blue = iced, red = hot */
+.drink .bar{
+  position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;pointer-events:none;
+}
+.drink.single.cold .bar{background:var(--iced)}
+.drink.single.hot .bar{background:var(--hot)}
+.drink.both .bar{background:linear-gradient(90deg,var(--iced) 0 50%,var(--hot) 50% 100%)}
 
 /* ---------- recipe sheet ---------- */
 .sheet{
@@ -108,8 +115,8 @@ h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
 .close:active{background:#f2ece2}
 .sheet-title{font-size:20px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px}
 .badge{font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:999px}
-.badge.cold{color:var(--iced);background:var(--iced-bg)}
-.badge.hot{color:var(--hot);background:var(--hot-bg)}
+.badge.cold{color:#fff;background:var(--iced)}
+.badge.hot{color:#fff;background:var(--hot)}
 .placeholder{
   margin-top:6px;border:1px dashed var(--line);border-radius:var(--r);
   background:var(--card);padding:44px 20px;text-align:center;
@@ -117,7 +124,11 @@ h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
 .placeholder .big{font-size:15px;color:var(--ink-2);font-weight:600}
 .placeholder .small{margin-top:7px;font-size:12.5px;color:var(--ink-3);line-height:1.6}
 .empty{text-align:center;color:var(--ink-3);font-size:14px;padding:44px 0}
-footer{margin-top:34px;text-align:center;color:var(--ink-3);font-size:11.5px}
+footer{margin-top:34px;text-align:center;color:var(--ink-3);font-size:11.5px;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap}
+.legend{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend .b{background:var(--iced)}
+.legend .r{background:var(--hot)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -132,7 +143,10 @@ footer{margin-top:34px;text-align:center;color:var(--ink-3);font-size:11.5px}
   </header>
 
   <div id="list"></div>
-  <footer>点左边 = 冰 · 点右边 = 热</footer>
+  <footer>
+    <span class="legend"><i class="b"></i>冰</span>
+    <span class="legend"><i class="r"></i>热</span>
+  </footer>
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
@@ -148,8 +162,11 @@ footer{margin-top:34px;text-align:center;color:var(--ink-3);font-size:11.5px}
 
 <script>
 /* =========================================================
-   第一层：只有分类和饮品名，名字按门店原文，不修改
-   第二层：RECIPES 里按名字查，格式 { iced: [...], hot: [...] }
+   分类顺序按门店要求排列。
+   冰热能力：
+     COLD_ONLY  只有冰 → 整卡一个按钮，底部纯蓝线
+     HOT_ONLY   只有热 → 整卡一个按钮，底部纯红线
+     其余       冷热都有 → 左半冰 / 右半热，底部左蓝右红
    ========================================================= */
 const MENU = [
   { cat: "特调拿铁", items: [
@@ -166,30 +183,6 @@ const MENU = [
     "海盐焦糖",
     "太妃榛果"
   ]},
-  { cat: "经典意式", items: [
-    "美式咖啡",
-    "拿铁",
-    "澳白",
-    "Dirty得体",
-    "燕麦拿铁"
-  ]},
-  { cat: "SOE瑰夏", items: [
-    "SOE美式",
-    "SOE拿铁",
-    "SOE澳白"
-  ]},
-  { cat: "气泡冰萃", items: [
-    "白葡萄",
-    "红苹果",
-    "琥珀话梅",
-    "紫苏话梅"
-  ]},
-  { cat: "超超大杯", items: [
-    "美式",
-    "话梅柠檬冰萃",
-    "双柠冰萃",
-    "抹茶白葡萄"
-  ]},
   { cat: "果咖特调", items: [
     "苹果树下",
     "轻橙茉莉美式",
@@ -204,12 +197,48 @@ const MENU = [
     "琥珀话梅气泡饮",
     "威廉斯香蕉牛奶",
     "抹茶拿铁"
+  ]},
+  { cat: "超超大杯", items: [
+    "美式",
+    "话梅柠檬冰萃",
+    "双柠冰萃",
+    "抹茶白葡萄"
+  ]},
+  { cat: "气泡冰萃", items: [
+    "白葡萄",
+    "红苹果",
+    "琥珀话梅",
+    "紫苏话梅"
+  ]},
+  { cat: "经典意式", items: [
+    "美式咖啡",
+    "拿铁",
+    "澳白",
+    "Dirty得体",
+    "燕麦拿铁"
+  ]},
+  { cat: "SOE瑰夏", items: [
+    "SOE美式",
+    "SOE拿铁",
+    "SOE澳白"
   ]}
 ];
 
-/* 第二层占位，格式示例：
-   "拿铁": { iced: [{ l: "浓缩", v: ["1 shot","2 shots","3 shots"] }], hot: [...] }
-   有数据的饮品按钮自动按实际启用；没有的左右都亮着，点开是占位。 */
+const COLD_ONLY = new Set([
+  "Dirty得体",
+  "白葡萄", "红苹果", "琥珀话梅", "紫苏话梅",
+  "美式", "话梅柠檬冰萃", "双柠冰萃", "抹茶白葡萄",
+  "苹果树下", "轻橙茉莉美式", "紫苏柠檬冰美式", "黄柠檬冰弹美式", "瑰夏青柠冰萃", "苹果茉莉冰萃",
+  "紫苏冰摇柠檬茶", "红苹果茉莉冰茶", "琥珀话梅气泡饮"
+]);
+
+const HOT_ONLY = new Set([
+  "澳白",
+  "SOE澳白"
+]);
+
+/* 第二层占位。格式：
+   "拿铁": { iced: [{ l: "浓缩", v: ["1 shot","2 shots","3 shots"] }], hot: [...] } */
 const RECIPES = {};
 
 const $ = (s) => document.querySelector(s);
@@ -217,6 +246,12 @@ const listEl = $("#list");
 const cntEl  = $("#cnt");
 const qEl    = $("#q");
 const sheet  = $("#sheet");
+
+function kindOf(name) {
+  if (COLD_ONLY.has(name)) return "cold";
+  if (HOT_ONLY.has(name))  return "hot";
+  return "both";
+}
 
 function matches(text, q) {
   text = text.toLowerCase();
@@ -229,34 +264,41 @@ function matches(text, q) {
 }
 
 function makeCard(name) {
+  const kind = kindOf(name);
   const card = document.createElement("div");
-  card.className = "drink";
-
-  const rec = RECIPES[name];
-  const hasCold = rec ? !!rec.iced : true;
-  const hasHot  = rec ? !!rec.hot  : true;
-
-  const cold = document.createElement("button");
-  cold.className = "half cold";
-  cold.disabled = !hasCold;
-  cold.type = "button";
-  cold.setAttribute("aria-label", name + " 冰");
-  cold.innerHTML = '<span class="mark">冰</span>';
-  cold.addEventListener("click", () => openSheet(name, "iced"));
-
-  const hot = document.createElement("button");
-  hot.className = "half hot";
-  hot.disabled = !hasHot;
-  hot.type = "button";
-  hot.setAttribute("aria-label", name + " 热");
-  hot.innerHTML = '<span class="mark">热</span>';
-  hot.addEventListener("click", () => openSheet(name, "hot"));
+  card.className = "drink " + kind;
 
   const nm = document.createElement("div");
   nm.className = "nm";
   nm.textContent = name;
 
-  card.append(cold, hot, nm);
+  if (kind === "both") {
+    const cold = document.createElement("button");
+    cold.type = "button";
+    cold.className = "half cold";
+    cold.setAttribute("aria-label", name + " 冰");
+    cold.addEventListener("click", () => openSheet(name, "iced"));
+
+    const hot = document.createElement("button");
+    hot.type = "button";
+    hot.className = "half hot";
+    hot.setAttribute("aria-label", name + " 热");
+    hot.addEventListener("click", () => openSheet(name, "hot"));
+
+    card.append(cold, hot, nm);
+  } else {
+    const hit = document.createElement("button");
+    hit.type = "button";
+    hit.className = "hit";
+    hit.setAttribute("aria-label", name + (kind === "cold" ? " 冰" : " 热"));
+    hit.addEventListener("click", () => openSheet(name, kind === "cold" ? "iced" : "hot"));
+    card.append(hit, nm);
+  }
+
+  const bar = document.createElement("span");
+  bar.className = "bar";
+  card.appendChild(bar);
+
   return card;
 }
 
