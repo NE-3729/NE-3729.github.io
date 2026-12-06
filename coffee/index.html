@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Coffee Recipe</title>
 <meta name="description" content="门店咖啡配方速查：左边冰、右边热，按分类浏览，点开就看小中大用量。">
-<meta name="theme-color" content="#f6f1e9">
+<meta name="theme-color" content="#16120f">
 
 <!-- 加到手机主屏后像 App 一样全屏打开 -->
 <link rel="manifest" href="./manifest.json">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Coffee Recipe">
 
 <!-- 分享预览 -->
@@ -28,16 +28,16 @@
 <meta name="twitter:card" content="summary">
 <style>
 :root{
-  --paper:#f7f2ea;
-  --card:#fffefb;
-  --ink:#2a1f18;
-  --ink-2:#6b5b4e;
-  --ink-3:#a2937f;
-  --line:#e9e0d3;
-  --iced:#1f6feb;
-  --iced-bg:#e8f1ff;
-  --hot:#dc2626;
-  --hot-bg:#feecec;
+  --paper:#16120f;
+  --card:#211c17;
+  --ink:#f0e9df;
+  --ink-2:#9a8d7e;
+  --ink-3:#786c5f;
+  --hair:rgba(255,255,255,.09);
+  --edge:rgba(255,255,255,.06);
+  --iced:112,152,200;     /* 冷调 */
+  --hot:203,124,84;       /* 暖调 */
+  --accent:#c08a5a;
   --r:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -55,19 +55,20 @@ body{
 /* ---------- header ---------- */
 header{
   position:sticky;top:0;z-index:20;
-  background:linear-gradient(to bottom,rgba(247,242,234,.98) 72%,rgba(247,242,234,0));
+  background:linear-gradient(to bottom,rgba(22,18,15,.97) 72%,rgba(22,18,15,0));
   padding:calc(env(safe-area-inset-top) + 16px) 0 12px;
-  backdrop-filter:saturate(180%) blur(8px);
-  -webkit-backdrop-filter:saturate(180%) blur(8px);
+  backdrop-filter:saturate(160%) blur(10px);
+  -webkit-backdrop-filter:saturate(160%) blur(10px);
 }
 .title-row{display:flex;align-items:baseline;gap:9px;margin-bottom:13px}
 h1{
   font-family:Georgia,"Times New Roman","Songti SC",serif;
   font-size:27px;font-weight:600;letter-spacing:-.01em;line-height:1.1;
+  color:var(--ink);
 }
 .count{
   font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums;
-  background:#efe6d8;padding:2px 8px;border-radius:999px;letter-spacing:.02em;
+  background:rgba(255,255,255,.055);padding:2px 8px;border-radius:999px;letter-spacing:.02em;
 }
 .search{position:relative}
 .search svg{
@@ -75,13 +76,13 @@ h1{
   width:16px;height:16px;color:var(--ink-3);pointer-events:none;
 }
 #q{
-  width:100%;border:1px solid var(--line);background:var(--card);
+  width:100%;border:1px solid var(--edge);background:var(--card);
   border-radius:12px;padding:11px 14px 11px 38px;font-size:15px;color:var(--ink);
   font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;
   transition:border-color .15s,box-shadow .15s;
 }
 #q::placeholder{color:var(--ink-3)}
-#q:focus{border-color:#cdbba4;box-shadow:0 0 0 3px rgba(196,167,133,.14)}
+#q:focus{border-color:rgba(192,138,90,.45);box-shadow:0 0 0 3px rgba(192,138,90,.12)}
 #q::-webkit-search-cancel-button{-webkit-appearance:none}
 
 /* ---------- categories ---------- */
@@ -93,8 +94,8 @@ h1{
 }
 .cat h2::before,
 .cat h2::after{content:"";flex:1;height:1px}
-.cat h2::before{background:linear-gradient(90deg,transparent,rgba(233,224,211,.95))}
-.cat h2::after{background:linear-gradient(90deg,rgba(233,224,211,.95),transparent)}
+.cat h2::before{background:linear-gradient(90deg,transparent,var(--hair))}
+.cat h2::after{background:linear-gradient(90deg,var(--hair),transparent)}
 .grid{display:grid;grid-template-columns:1fr;gap:9px}
 @media (min-width:380px){.grid{grid-template-columns:1fr 1fr}}
 @media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -102,22 +103,46 @@ h1{
 /* ---------- drink card ---------- */
 .drink{
   position:relative;display:flex;align-items:center;justify-content:center;
-  background:var(--card);border:1px solid rgba(233,224,211,.85);
-  border-radius:var(--r);min-height:78px;overflow:hidden;
-  box-shadow:0 1px 2px rgba(70,50,30,.035), 0 6px 16px -12px rgba(70,50,30,.22);
+  background:var(--card);
+  border:1px solid var(--edge);
+  border-radius:var(--r);
+  min-height:78px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.35);
   transition:transform .12s ease, box-shadow .12s ease;
 }
-.drink:active{
-  transform:scale(.985);
-  box-shadow:0 1px 2px rgba(70,50,30,.035), 0 3px 10px -9px rgba(70,50,30,.2);
+.drink:active{transform:scale(.985)}
+
+/* 双边：左右两半各自向中间淡出，接缝被过渡带吃掉 */
+.drink.both{
+  background:
+    linear-gradient(90deg, rgba(var(--iced),.17) 0%, rgba(var(--iced),0) 60%),
+    linear-gradient(270deg, rgba(var(--hot),.17) 0%, rgba(var(--hot),0) 60%),
+    var(--card);
 }
+
+/* 单边：整块色调 */
+.drink.single.cold{
+  background:
+    linear-gradient(180deg, rgba(var(--iced),.19), rgba(var(--iced),.10)),
+    var(--card);
+  border-color:rgba(var(--iced),.16);
+}
+.drink.single.hot{
+  background:
+    linear-gradient(180deg, rgba(var(--hot),.19), rgba(var(--hot),.10)),
+    var(--card);
+  border-color:rgba(var(--hot),.16);
+}
+
 .drink .nm{
   position:relative;z-index:2;pointer-events:none;
   text-align:center;padding:24px 15px 25px;
   font-size:16px;font-weight:650;letter-spacing:-.005em;line-height:1.3;
+  color:var(--ink);
   text-wrap:balance;
 }
-/* two-sided: left half = iced, right half = hot, no divider */
+
+/* 双边：左右各半可点 */
 .drink.both .half{
   position:absolute;top:0;bottom:0;width:50%;z-index:1;
   border:0;background:none;font:inherit;cursor:pointer;padding:0;
@@ -125,52 +150,47 @@ h1{
 }
 .drink.both .half.cold{left:0}
 .drink.both .half.hot{right:0}
-.drink.both .half.cold:active{background:var(--iced-bg)}
-.drink.both .half.hot:active{background:var(--hot-bg)}
-/* one-sided: whole card is the button */
+.drink.both .half.cold:active{background:rgba(var(--iced),.13)}
+.drink.both .half.hot:active{background:rgba(var(--hot),.13)}
+
+/* 单边：整块可点 */
 .drink.single .hit{
   position:absolute;inset:0;z-index:1;border:0;background:none;
   cursor:pointer;padding:0;transition:background .12s;
 }
-.drink.single.cold .hit:active{background:var(--iced-bg)}
-.drink.single.hot .hit:active{background:var(--hot-bg)}
-/* bottom colour bar: blue = iced, red = hot */
-.drink .bar{
-  position:absolute;left:0;right:0;bottom:0;height:3px;z-index:3;pointer-events:none;
-}
-.drink.single.cold .bar{background:var(--iced)}
-.drink.single.hot .bar{background:var(--hot)}
-.drink.both .bar{background:linear-gradient(90deg,var(--iced) 0 50%,var(--hot) 50% 100%)}
+.drink.single.cold .hit:active{background:rgba(var(--iced),.12)}
+.drink.single.hot .hit:active{background:rgba(var(--hot),.12)}
 
 /* ---------- recipe sheet ---------- */
 .sheet{
   position:fixed;inset:0;z-index:60;background:var(--paper);
   display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 20px);
+  padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 20px);
   opacity:0;pointer-events:none;transform:translateY(10px);
   transition:opacity .18s ease,transform .18s ease;
 }
 .sheet.open{opacity:1;pointer-events:auto;transform:none}
 .sheet-bar{display:flex;align-items:center;gap:12px;padding:8px 0 16px}
 .close{
-  border:1px solid var(--line);background:var(--card);border-radius:10px;
+  border:1px solid var(--edge);background:var(--card);border-radius:10px;
   width:40px;height:40px;font-size:19px;line-height:1;color:var(--ink-2);
   cursor:pointer;display:grid;place-items:center;flex:none;
 }
-.close:active{background:#f2ece2}
-.sheet-title{font-size:20px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px}
+.close:active{background:rgba(255,255,255,.06)}
+.sheet-title{font-size:20px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;color:var(--ink)}
 .badge{font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:999px}
-.badge.cold{color:#fff;background:var(--iced)}
-.badge.hot{color:#fff;background:var(--hot)}
+.badge.cold{color:#a8c4e8;background:rgba(var(--iced),.18)}
+.badge.hot{color:#e8b79c;background:rgba(var(--hot),.18)}
 .placeholder{
-  margin-top:6px;border:1px dashed var(--line);border-radius:var(--r);
+  margin-top:6px;border:1px dashed rgba(255,255,255,.11);border-radius:var(--r);
   background:var(--card);padding:44px 20px;text-align:center;
 }
 .placeholder .big{font-size:15px;color:var(--ink-2);font-weight:600}
 .placeholder .small{margin-top:7px;font-size:12.5px;color:var(--ink-3);line-height:1.6}
+
 .empty{text-align:center;color:var(--ink-3);font-size:14px;padding:44px 0}
-.empty button{margin-top:14px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.empty button:active{background:#f2ece2}
+.empty button{margin-top:14px;border:1px solid var(--edge);background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.empty button:active{background:rgba(255,255,255,.06)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -208,9 +228,9 @@ h1{
 /* =========================================================
    分类顺序按门店要求排列。
    冰热能力：
-     COLD_ONLY  只有冰 → 整卡一个按钮，底部纯蓝线
-     HOT_ONLY   只有热 → 整卡一个按钮，底部纯红线
-     其余       冷热都有 → 左半冰 / 右半热，底部左蓝右红
+     COLD_ONLY  只有冰 → 整块冷调，整卡可点
+     HOT_ONLY   只有热 → 整块暖调，整卡可点
+     其余       冷热都有 → 左半冷 / 右半暖，左右分别可点
    ========================================================= */
 const MENU = [
   { cat: "特调拿铁", items: [
@@ -338,10 +358,6 @@ function makeCard(name) {
     hit.addEventListener("click", () => openSheet(name, kind === "cold" ? "iced" : "hot"));
     card.append(hit, nm);
   }
-
-  const bar = document.createElement("span");
-  bar.className = "bar";
-  card.appendChild(bar);
 
   return card;
 }
