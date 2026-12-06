@@ -28,17 +28,17 @@
 <meta name="twitter:card" content="summary">
 <style>
 :root{
-  --paper:#f6f1e9;
-  --card:#fffdfa;
-  --ink:#241c16;
-  --ink-2:#6f6156;
-  --ink-3:#a3958a;
-  --line:#e6dccf;
+  --paper:#f7f2ea;
+  --card:#fffefb;
+  --ink:#2a1f18;
+  --ink-2:#6b5b4e;
+  --ink-3:#a2937f;
+  --line:#e9e0d3;
   --iced:#1f6feb;
   --iced-bg:#e8f1ff;
   --hot:#dc2626;
   --hot-bg:#feecec;
-  --r:14px;
+  --r:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -50,48 +50,72 @@ body{
   line-height:1.45;
   padding-bottom:calc(env(safe-area-inset-bottom) + 40px);
 }
-.wrap{max-width:860px;margin:0 auto;padding:0 14px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
 
 /* ---------- header ---------- */
 header{
   position:sticky;top:0;z-index:20;
-  background:linear-gradient(to bottom,rgba(246,241,233,.98) 70%,rgba(246,241,233,0));
-  padding:calc(env(safe-area-inset-top) + 14px) 0 10px;
+  background:linear-gradient(to bottom,rgba(247,242,234,.98) 72%,rgba(247,242,234,0));
+  padding:calc(env(safe-area-inset-top) + 16px) 0 12px;
   backdrop-filter:saturate(180%) blur(8px);
   -webkit-backdrop-filter:saturate(180%) blur(8px);
 }
-.title-row{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
-h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
-.count{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.title-row{display:flex;align-items:baseline;gap:9px;margin-bottom:13px}
+h1{
+  font-family:Georgia,"Times New Roman","Songti SC",serif;
+  font-size:27px;font-weight:600;letter-spacing:-.01em;line-height:1.1;
+}
+.count{
+  font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums;
+  background:#efe6d8;padding:2px 8px;border-radius:999px;letter-spacing:.02em;
+}
+.search{position:relative}
+.search svg{
+  position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:var(--ink-3);pointer-events:none;
+}
 #q{
   width:100%;border:1px solid var(--line);background:var(--card);
-  border-radius:11px;padding:10px 13px;font-size:15px;color:var(--ink);
-  font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s;
+  border-radius:12px;padding:11px 14px 11px 38px;font-size:15px;color:var(--ink);
+  font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color .15s,box-shadow .15s;
 }
 #q::placeholder{color:var(--ink-3)}
-#q:focus{border-color:#c9b8a4;box-shadow:0 0 0 3px rgba(196,167,133,.14)}
+#q:focus{border-color:#cdbba4;box-shadow:0 0 0 3px rgba(196,167,133,.14)}
+#q::-webkit-search-cancel-button{-webkit-appearance:none}
 
 /* ---------- categories ---------- */
-.cat{margin-top:24px}
+.cat{margin-top:32px}
 .cat h2{
-  text-align:center;font-size:13px;font-weight:800;letter-spacing:.07em;
-  color:var(--ink-2);margin:0 0 11px;
+  display:flex;align-items:center;gap:13px;
+  font-size:12.5px;font-weight:800;letter-spacing:.11em;
+  color:var(--ink-2);margin:0 0 13px;
 }
-.grid{display:grid;grid-template-columns:1fr;gap:8px}
+.cat h2::before,
+.cat h2::after{content:"";flex:1;height:1px}
+.cat h2::before{background:linear-gradient(90deg,transparent,rgba(233,224,211,.95))}
+.cat h2::after{background:linear-gradient(90deg,rgba(233,224,211,.95),transparent)}
+.grid{display:grid;grid-template-columns:1fr;gap:9px}
 @media (min-width:380px){.grid{grid-template-columns:1fr 1fr}}
 @media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
 
 /* ---------- drink card ---------- */
 .drink{
   position:relative;display:flex;align-items:center;justify-content:center;
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  min-height:72px;overflow:hidden;
-  box-shadow:0 1px 2px rgba(70,50,30,.04);
+  background:var(--card);border:1px solid rgba(233,224,211,.85);
+  border-radius:var(--r);min-height:78px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(70,50,30,.035), 0 6px 16px -12px rgba(70,50,30,.22);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.drink:active{
+  transform:scale(.985);
+  box-shadow:0 1px 2px rgba(70,50,30,.035), 0 3px 10px -9px rgba(70,50,30,.2);
 }
 .drink .nm{
   position:relative;z-index:2;pointer-events:none;
-  text-align:center;padding:21px 14px 22px;font-size:15px;font-weight:650;
-  letter-spacing:-.01em;line-height:1.32;
+  text-align:center;padding:24px 15px 25px;
+  font-size:16px;font-weight:650;letter-spacing:-.005em;line-height:1.3;
+  text-wrap:balance;
 }
 /* two-sided: left half = iced, right half = hot, no divider */
 .drink.both .half{
@@ -157,7 +181,13 @@ h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
       <h1>Coffee Recipe</h1>
       <span class="count" id="cnt"></span>
     </div>
-    <input id="q" type="search" placeholder="搜饮品名…" autocomplete="off" enterkeyhint="search" aria-label="搜索饮品名">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.6-3.6"></path>
+      </svg>
+      <input id="q" type="search" placeholder="搜饮品名…" autocomplete="off" enterkeyhint="search" aria-label="搜索饮品名">
+    </div>
   </header>
 
   <div id="list"></div>
