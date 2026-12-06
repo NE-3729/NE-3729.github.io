@@ -3,8 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f1e9">
 <title>Coffee Recipe</title>
+<meta name="description" content="门店咖啡配方速查：左边冰、右边热，按分类浏览，点开就看小中大用量。">
+<meta name="theme-color" content="#f6f1e9">
+
+<!-- 加到手机主屏后像 App 一样全屏打开 -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Coffee Recipe">
+
+<!-- 分享预览 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coffee Recipe">
+<meta property="og:description" content="门店咖啡配方速查，左边冰、右边热。">
+<meta property="og:url" content="https://ne-3729.github.io/coffee/">
+<meta property="og:image" content="https://ne-3729.github.io/coffee/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
 <style>
 :root{
   --paper:#f6f1e9;
@@ -124,6 +145,8 @@ h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
 .placeholder .big{font-size:15px;color:var(--ink-2);font-weight:600}
 .placeholder .small{margin-top:7px;font-size:12.5px;color:var(--ink-3);line-height:1.6}
 .empty{text-align:center;color:var(--ink-3);font-size:14px;padding:44px 0}
+.empty button{margin-top:14px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.empty button:active{background:#f2ece2}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -134,7 +157,7 @@ h1{font-size:21px;font-weight:750;letter-spacing:-.01em}
       <h1>Coffee Recipe</h1>
       <span class="count" id="cnt"></span>
     </div>
-    <input id="q" type="search" placeholder="搜饮品名…" autocomplete="off" enterkeyhint="search">
+    <input id="q" type="search" placeholder="搜饮品名…" autocomplete="off" enterkeyhint="search" aria-label="搜索饮品名">
   </header>
 
   <div id="list"></div>
@@ -320,6 +343,12 @@ function render(q) {
     const e = document.createElement("div");
     e.className = "empty";
     e.textContent = "没找到这款，换个词试试";
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "清除搜索";
+    clear.addEventListener("click", () => { qEl.value = ""; render(""); qEl.focus(); });
+    e.appendChild(document.createElement("br"));
+    e.appendChild(clear);
     listEl.appendChild(e);
   }
 }
