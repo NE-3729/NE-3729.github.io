@@ -204,8 +204,9 @@ h1{
 .grouphead{
   padding:13px 14px 7px;
   font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--accent);
-  display:flex;align-items:center;gap:8px;
+  display:flex;align-items:center;gap:10px;
 }
+.grouphead::before,
 .grouphead::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.06)}
 .row{
   display:grid;align-items:center;
@@ -344,7 +345,7 @@ const HOT_ONLY = new Set([
 const RECIPES = {
   "肯尼亚红茶蜂蜜鸳鸯": {
     iced: {
-      sizes: ["中", "大"],
+      sizes: ["标杯", "大杯"],
       steps: [
         { c: "杯", l: "蜂蜜糖", v: "10 ml" },
         { c: "杯", l: "蔗糖", v: ["5 ml", "10 ml"] },
@@ -355,14 +356,14 @@ const RECIPES = {
       ]
     },
     hot: {
-      sizes: ["中", "大"],
+      sizes: ["标杯", "大杯"],
       steps: [
         { c: "杯", l: "蜂蜜糖", v: "10 ml" },
         { c: "杯", l: "蔗糖", v: ["5 ml", "10 ml"] },
         { c: "杯", l: "浓缩", v: "1 shot" },
         { c: "缸", l: "奶油", v: "30 g" },
-        { c: "缸", l: "牛奶", v: "至 150 ml 线" },
-        { c: "缸", l: "红茶", v: ["至 300 ml 线", "至 350 ml 线"] }
+        { c: "缸", l: "牛奶", v: "150 ml 线" },
+        { c: "缸", l: "红茶", v: ["300 ml 线", "350 ml 线"] }
       ]
     }
   }
