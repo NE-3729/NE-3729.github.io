@@ -835,6 +835,81 @@ const RECIPES = {
         { c: "热杯", note: "热杯中先牛奶后浓缩" }
       ]
     }
+  },
+  "美式咖啡": {
+    iced: {
+      sizes: ["标杯", "大杯"],
+      steps: [
+        { c: "冰杯", l: "加糖", v: ["10 ml", "15 ml"] },
+        { c: "冰杯", l: "去冰水", v: "按冰量" },
+        { c: "冰杯", l: "浓缩", v: ["2 shot", "3 shot"] }
+      ]
+    },
+    hot: {
+      sizes: ["标杯", "大杯"],
+      steps: [
+        { c: "热杯", l: "加糖", v: ["10 ml", "15 ml"] },
+        { c: "热杯", l: "热水", v: ["大中杯键", "大杯键"] },
+        { c: "热杯", l: "浓缩", v: ["2 shot", "3 shot"] },
+        { c: "热杯", note: "温热选小中杯键或大中杯键" }
+      ]
+    }
+  },
+  "拿铁": {
+    iced: {
+      sizes: ["标杯", "大杯"],
+      steps: [
+        { c: "冰杯", l: "加糖", v: ["10 ml", "15 ml"] },
+        { c: "冰杯", l: "奶基", v: "按冰量" },
+        { c: "冰杯", l: "浓缩", v: ["2 shot", "3 shot"] }
+      ]
+    },
+    hot: {
+      sizes: ["标杯", "大杯"],
+      steps: [
+        { c: "热杯", l: "加糖", v: ["10 ml", "15 ml"] },
+        { c: "热杯", l: "浓缩", v: ["2 shot", "3 shot"] },
+        { c: "奶缸", l: "奶基", v: ["至 300", "至 350"] }
+      ]
+    }
+  },
+  "澳白": {
+    hot: {
+      sizes: ["小杯"],
+      steps: [
+        { c: "奶缸", l: "奶油", v: "20 g" },
+        { c: "奶缸", l: "牛奶", v: "至 250" },
+        { c: "热杯", l: "浓缩", v: "2 shot" },
+        { c: "热杯", note: "热杯中先牛奶后浓缩" }
+      ]
+    }
+  },
+  "Dirty得体": {
+    iced: {
+      sizes: ["小杯"],
+      steps: [
+        { c: "冰杯", l: "牛奶", v: "200 ml" },
+        { c: "冰杯", l: "浓缩", v: "1 shot" }
+      ]
+    }
+  },
+  "燕麦拿铁": {
+    iced: {
+      sizes: ["标杯", "大杯"],
+      steps: [
+        { c: "冰杯", l: "加糖", v: ["10 ml", "15 ml"] },
+        { c: "冰杯", l: "燕麦奶", v: "按冰量" },
+        { c: "冰杯", l: "浓缩", v: ["2 shot", "3 shot"] }
+      ]
+    },
+    hot: {
+      sizes: ["标杯", "大杯"],
+      steps: [
+        { c: "热杯", l: "加糖", v: ["10 ml", "15 ml"] },
+        { c: "热杯", l: "浓缩", v: ["2 shot", "3 shot"] },
+        { c: "奶缸", l: "燕麦奶", v: ["至 300", "至 350"] }
+      ]
+    }
   }
 };;
 
@@ -1079,7 +1154,16 @@ function renderRecipe(data) {
       html += '<div class="row" style="grid-template-columns:' + cols + '">';
       html += '<span class="lb">' + st.l + "</span>";
       if (Array.isArray(st.v)) {
-        for (const v of st.v) html += '<span class="vv">' + v + "</span>";
+        /* 相邻相同的值合并成一格跨列 */
+        let i = 0;
+        while (i < st.v.length) {
+          let j = i + 1;
+          while (j < st.v.length && st.v[j] === st.v[i]) j++;
+          const span = j - i;
+          const style = span > 1 ? ' style="grid-column:' + (i + 2) + ' / ' + (j + 2) + '"' : '';
+          html += '<span class="vv"' + style + '>' + st.v[i] + "</span>";
+          i = j;
+        }
       } else {
         html += '<span class="vv wide" style="grid-column:2 / -1">' + st.v + "</span>";
       }
