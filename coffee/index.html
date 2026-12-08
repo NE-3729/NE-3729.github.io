@@ -222,10 +222,10 @@ h1{
 .row + .row{border-top:1px solid rgba(255,255,255,.045)}
 .row .lb{font-size:16px;color:var(--ink-2);text-align:center}
 .row .vv{
-  text-align:center;font-size:var(--vv,21px);font-weight:650;color:var(--ink);
+  text-align:center;font-size:17px;font-weight:650;color:var(--ink);
   font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2;
 }
-.row .vv.wide{text-align:center;color:var(--ink);font-size:calc(var(--vv,21px) - 2px)}
+.row .vv.wide{text-align:center;color:var(--ink);font-size:16px}
 
 .empty{text-align:center;color:var(--ink-3);font-size:14px;padding:44px 0}
 .empty button{margin-top:14px;border:1px solid var(--edge);background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -784,7 +784,6 @@ function render(q) {
 function renderRecipe(data) {
   const n = data.sizes.length;
   const cols = "minmax(84px,1fr) repeat(" + n + ",1fr)";
-  const vv = n >= 3 ? "17px" : "21px";   /* 三档时列窄，字号降一档 */
 
   let html = '<div class="colhead" style="grid-template-columns:' + cols + '">';
   html += '<span class="c">步骤</span>';
@@ -803,7 +802,7 @@ function renderRecipe(data) {
     html += '<div class="block">';
     html += '<div class="grouphead">' + g.c + "</div>";
     for (const st of g.rows) {
-      html += '<div class="row" style="grid-template-columns:' + cols + ';--vv:' + vv + '">';
+      html += '<div class="row" style="grid-template-columns:' + cols + '">';
       html += '<span class="lb">' + st.l + "</span>";
       if (Array.isArray(st.v)) {
         for (const v of st.v) html += '<span class="vv">' + v + "</span>";
