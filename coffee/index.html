@@ -164,7 +164,7 @@ h1{
 /* ---------- recipe sheet ---------- */
 .sheet{
   position:fixed;inset:0;z-index:60;background:var(--paper);
-  display:flex;flex-direction:column;
+  display:flex;flex-direction:column;overflow-y:auto;
   padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 20px);
   opacity:0;pointer-events:none;transform:translateY(10px);
   transition:opacity .18s ease,transform .18s ease;
@@ -177,8 +177,8 @@ h1{
   cursor:pointer;display:grid;place-items:center;flex:none;
 }
 .close:active{background:rgba(255,255,255,.06)}
-.sheet-title{font-size:20px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;color:var(--ink)}
-.badge{font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:999px}
+.sheet-title{font-size:23px;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;color:var(--ink)}
+.badge{font-size:12.5px;font-weight:700;letter-spacing:.05em;padding:4px 10px;border-radius:999px}
 .badge.cold{color:#a8c4e8;background:rgba(var(--iced),.18)}
 .badge.hot{color:#e8b79c;background:rgba(var(--hot),.18)}
 .placeholder{
@@ -195,10 +195,10 @@ h1{
 /* 表头单独一块 */
 .colhead{
   display:grid;align-items:center;
-  padding:11px 14px;margin-bottom:10px;
+  padding:13px 14px;margin-bottom:10px;
   border:1px solid var(--edge);border-radius:12px;
   background:var(--card);
-  font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--ink-3);
+  font-size:12.5px;font-weight:800;letter-spacing:.1em;color:var(--ink-3);
 }
 .colhead .c{text-align:center}
 .colhead .s{text-align:center}
@@ -210,22 +210,22 @@ h1{
 }
 .block:last-child{margin-bottom:0}
 .grouphead{
-  padding:13px 14px 10px;
+  padding:15px 14px 11px;
   text-align:center;
-  font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--accent);
+  font-size:13px;font-weight:800;letter-spacing:.16em;color:var(--accent);
   border-bottom:1px solid rgba(255,255,255,.05);
 }
 .row{
   display:grid;align-items:center;
-  padding:11px 14px;
+  padding:13px 14px;
 }
 .row + .row{border-top:1px solid rgba(255,255,255,.045)}
-.row .lb{font-size:14.5px;color:var(--ink-2);text-align:center}
+.row .lb{font-size:16px;color:var(--ink-2);text-align:center}
 .row .vv{
-  text-align:center;font-size:17px;font-weight:650;color:var(--ink);
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  text-align:center;font-size:21px;font-weight:650;color:var(--ink);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2;
 }
-.row .vv.wide{text-align:center;color:var(--ink);font-size:16px}
+.row .vv.wide{text-align:center;color:var(--ink);font-size:19px}
 
 .empty{text-align:center;color:var(--ink-3);font-size:14px;padding:44px 0}
 .empty button{margin-top:14px;border:1px solid var(--edge);background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -616,7 +616,7 @@ function render(q) {
 
 function renderRecipe(data) {
   const n = data.sizes.length;
-  const cols = "minmax(92px,1.1fr) repeat(" + n + ",1fr)";
+  const cols = "minmax(84px,1fr) repeat(" + n + ",1fr)";
 
   let html = '<div class="colhead" style="grid-template-columns:' + cols + '">';
   html += '<span class="c">步骤</span>';
