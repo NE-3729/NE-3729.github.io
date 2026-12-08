@@ -188,6 +188,36 @@ h1{
 .placeholder .big{font-size:15px;color:var(--ink-2);font-weight:600}
 .placeholder .small{margin-top:7px;font-size:12.5px;color:var(--ink-3);line-height:1.6}
 
+/* ---------- 第二层：配方表 ---------- */
+.table{
+  margin-top:4px;border:1px solid var(--edge);border-radius:var(--r);
+  background:var(--card);overflow:hidden;display:none;
+}
+.table.show{display:block}
+.colhead{
+  display:grid;align-items:center;
+  padding:11px 14px;border-bottom:1px solid var(--edge);
+  font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--ink-3);
+}
+.colhead .c{text-align:left}
+.colhead .s{text-align:center}
+.grouphead{
+  padding:13px 14px 7px;
+  font-size:11.5px;font-weight:800;letter-spacing:.14em;color:var(--accent);
+  display:flex;align-items:center;gap:8px;
+}
+.grouphead::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.06)}
+.row{
+  display:grid;align-items:center;
+  padding:11px 14px;border-top:1px solid rgba(255,255,255,.045);
+}
+.row .lb{font-size:14.5px;color:var(--ink-2);padding-right:8px}
+.row .vv{
+  text-align:center;font-size:17px;font-weight:650;color:var(--ink);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+}
+.row .vv.wide{text-align:center;color:var(--ink);font-size:16px}
+
 .empty{text-align:center;color:var(--ink-3);font-size:14px;padding:44px 0}
 .empty button{margin-top:14px;border:1px solid var(--edge);background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .empty button:active{background:rgba(255,255,255,.06)}
@@ -218,9 +248,10 @@ h1{
     <button class="close" id="close" aria-label="返回">←</button>
     <div class="sheet-title"><span id="dname"></span><span class="badge" id="dbadge"></span></div>
   </div>
-  <div class="placeholder">
+  <div class="table" id="dtable"></div>
+  <div class="placeholder" id="dplaceholder">
     <div class="big">配方待补充</div>
-    <div class="small">这一步是第二层。等门店实际配方发我，<br>会按「小 / 中 / 大」三列填进来。</div>
+    <div class="small">这款还没录入。</div>
   </div>
 </div>
 
@@ -301,9 +332,41 @@ const HOT_ONLY = new Set([
   "SOE澳白"
 ]);
 
-/* 第二层占位。格式：
-   "拿铁": { iced: [{ l: "浓缩", v: ["1 shot","2 shots","3 shots"] }], hot: [...] } */
-const RECIPES = {};
+/* =========================================================
+   第二层数据。每款冰/热各自带自己的尺寸档（"小""中""大" 的任意子集），
+   所以列数是动态的：
+     iced/hot = { sizes: ["中","大"], steps: [ {c,l,v}, ... ] }
+     c = 容器（杯 / 缸），l = 物料，v = 用量
+       v 是字符串  → 所有尺寸同值，跨列显示
+       v 是数组    → 与 sizes 一一对应
+   换容器（杯 → 缸）是一次操作转移，渲染成视觉分组。
+   ========================================================= */
+const RECIPES = {
+  "肯尼亚红茶蜂蜜鸳鸯": {
+    iced: {
+      sizes: ["中", "大"],
+      steps: [
+        { c: "杯", l: "蜂蜜糖", v: "10 ml" },
+        { c: "杯", l: "蔗糖", v: ["5 ml", "10 ml"] },
+        { c: "杯", l: "奶油", v: "30 g" },
+        { c: "杯", l: "牛奶", v: "底线" },
+        { c: "杯", l: "红茶", v: ["顶二", "顶线"] },
+        { c: "杯", l: "浓缩", v: "1 shot" }
+      ]
+    },
+    hot: {
+      sizes: ["中", "大"],
+      steps: [
+        { c: "杯", l: "蜂蜜糖", v: "10 ml" },
+        { c: "杯", l: "蔗糖", v: ["5 ml", "10 ml"] },
+        { c: "杯", l: "浓缩", v: "1 shot" },
+        { c: "缸", l: "奶油", v: "30 g" },
+        { c: "缸", l: "牛奶", v: "至 150 ml 线" },
+        { c: "缸", l: "红茶", v: ["至 300 ml 线", "至 350 ml 线"] }
+      ]
+    }
+  }
+};
 
 /* ================= 搜索内核（纯函数，不碰 DOM） =================
    每个名字附一串空格分隔的拼音音节，运行时派生：
@@ -522,11 +585,57 @@ function render(q) {
   }
 }
 
+function renderRecipe(data) {
+  const n = data.sizes.length;
+  const cols = "minmax(92px,1.1fr) repeat(" + n + ",1fr)";
+
+  let html = '<div class="colhead" style="grid-template-columns:' + cols + '">';
+  html += '<span class="c">步骤</span>';
+  for (const s of data.sizes) html += '<span class="s">' + s + "</span>";
+  html += "</div>";
+
+  let lastC = null;
+  for (const st of data.steps) {
+    if (st.c !== lastC) {
+      html += '<div class="grouphead">' + st.c + "</div>";
+      lastC = st.c;
+    }
+    html += '<div class="row" style="grid-template-columns:' + cols + '">';
+    html += '<span class="lb">' + st.l + "</span>";
+    if (Array.isArray(st.v)) {
+      for (const v of st.v) html += '<span class="vv">' + v + "</span>";
+    } else {
+      html += '<span class="vv wide" style="grid-column:2 / -1">' + st.v + "</span>";
+    }
+    html += "</div>";
+  }
+  return html;
+}
+
 function openSheet(name, kind) {
   $("#dname").textContent = name;
   const badge = $("#dbadge");
   badge.textContent = kind === "iced" ? "冰" : "热";
   badge.className = "badge " + (kind === "iced" ? "cold" : "hot");
+
+  const rec = RECIPES[name];
+  const data = rec ? rec[kind] : null;
+  const table = $("#dtable");
+  const ph = $("#dplaceholder");
+
+  if (data) {
+    table.innerHTML = renderRecipe(data);
+    table.classList.add("show");
+    ph.style.display = "none";
+  } else {
+    table.classList.remove("show");
+    table.innerHTML = "";
+    ph.style.display = "";
+    ph.querySelector(".small").textContent = rec
+      ? "这款没有" + (kind === "iced" ? "冰" : "热") + "配方。"
+      : "这款还没录入。";
+  }
+
   sheet.classList.add("open");
   document.body.style.overflow = "hidden";
   history.pushState({ sheet: 1 }, "");
