@@ -91,7 +91,7 @@ h1{
 .cat{margin-top:32px}
 .cat h2{
   display:flex;align-items:center;gap:13px;
-  font-size:12.5px;font-weight:800;letter-spacing:.11em;
+  font-size:14px;font-weight:800;letter-spacing:.11em;
   color:var(--ink-2);margin:0 0 13px;
 }
 .cat h2::before,
@@ -108,7 +108,7 @@ h1{
   background:var(--card);
   border:1px solid var(--edge);
   border-radius:var(--r);
-  min-height:96px;overflow:hidden;
+  min-height:104px;overflow:hidden;
   box-shadow:0 1px 2px rgba(0,0,0,.35);
   transition:transform .12s ease, box-shadow .12s ease;
 }
@@ -138,8 +138,8 @@ h1{
 
 .drink .nm{
   position:relative;z-index:2;pointer-events:none;
-  text-align:center;padding:26px 15px 27px;
-  font-size:16px;font-weight:650;letter-spacing:-.005em;line-height:1.35;
+  text-align:center;padding:24px 12px 25px;
+  font-size:18px;font-weight:650;letter-spacing:-.005em;line-height:1.35;
   color:var(--ink);
   text-wrap:balance;white-space:pre-line;
 }
@@ -786,6 +786,53 @@ const RECIPES = {
         { c: "奶缸", l: "奶油", v: "30 g" },
         { c: "奶缸", l: "牛奶", v: "至 150" },
         { c: "奶缸", l: "红茶", v: ["至 350", "至 400"] }
+      ]
+    }
+  },
+  "SOE美式": {
+    iced: {
+      sizes: ["小杯", "标杯", "大杯"],
+      steps: [
+        { c: "冰杯", l: "加糖", v: ["5 ml", "10 ml", "15 ml"] },
+        { c: "冰杯", l: "去冰水", v: "按冰量" },
+        { c: "冰杯", l: "浓缩", v: ["2 shot", "2 shot", "3 shot"] }
+      ]
+    },
+    hot: {
+      sizes: ["小杯", "标杯", "大杯"],
+      steps: [
+        { c: "热杯", l: "加糖", v: ["5 ml", "10 ml", "15 ml"] },
+        { c: "热杯", l: "热水", v: ["小杯键", "大中杯键", "大杯键"] },
+        { c: "热杯", l: "浓缩", v: ["2 shot", "2 shot", "3 shot"] }
+      ]
+    }
+  },
+  "SOE拿铁": {
+    iced: {
+      sizes: ["小杯", "标杯", "大杯"],
+      steps: [
+        { c: "冰杯", l: "加糖", v: ["5 ml", "10 ml", "15 ml"] },
+        { c: "冰杯", l: "牛奶", v: "按冰量" },
+        { c: "冰杯", l: "浓缩", v: ["2 shot", "2 shot", "3 shot"] }
+      ]
+    },
+    hot: {
+      sizes: ["小杯", "标杯", "大杯"],
+      steps: [
+        { c: "热杯", l: "加糖", v: ["5 ml", "10 ml", "15 ml"] },
+        { c: "热杯", l: "浓缩", v: ["2 shot", "2 shot", "3 shot"] },
+        { c: "奶缸", l: "牛奶", v: ["至 250", "至 300", "至 350"] }
+      ]
+    }
+  },
+  "SOE澳白": {
+    hot: {
+      sizes: ["小杯"],
+      steps: [
+        { c: "奶缸", l: "奶油", v: "20 g" },
+        { c: "奶缸", l: "牛奶", v: "至 250" },
+        { c: "热杯", l: "浓缩", v: "2 shot" },
+        { c: "热杯", note: "热杯中先牛奶后浓缩" }
       ]
     }
   }
