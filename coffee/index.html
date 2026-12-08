@@ -222,10 +222,10 @@ h1{
 .row + .row{border-top:1px solid rgba(255,255,255,.045)}
 .row .lb{font-size:16px;color:var(--ink-2);text-align:center}
 .row .vv{
-  text-align:center;font-size:21px;font-weight:650;color:var(--ink);
+  text-align:center;font-size:var(--vv,21px);font-weight:650;color:var(--ink);
   font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.2;
 }
-.row .vv.wide{text-align:center;color:var(--ink);font-size:19px}
+.row .vv.wide{text-align:center;color:var(--ink);font-size:calc(var(--vv,21px) - 2px)}
 
 .empty{text-align:center;color:var(--ink-3);font-size:14px;padding:44px 0}
 .empty button{margin-top:14px;border:1px solid var(--edge);background:var(--card);color:var(--ink-2);font:inherit;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -410,6 +410,46 @@ const RECIPES = {
         { c: "杯", l: "蜂蜜糖", v: "10 ml" },
         { c: "杯", l: "浓缩", v: "2 shot" },
         { c: "缸", l: "牛奶", v: "300 ml 线" }
+      ]
+    }
+  },
+  "威廉斯香蕉": {
+    iced: {
+      sizes: ["标", "大"],
+      steps: [
+        { c: "杯", l: "蔗糖", v: "5 ml" },
+        { c: "杯", l: "香蕉", v: ["35 g", "40 g"] },
+        { c: "杯", l: "燕麦奶", v: "底线" },
+        { c: "杯", l: "牛奶", v: "按冰量" },
+        { c: "杯", l: "浓缩", v: ["1 shot", "2 shot"] }
+      ]
+    },
+    hot: {
+      sizes: ["标", "大"],
+      steps: [
+        { c: "杯", l: "蔗糖", v: "5 ml" },
+        { c: "杯", l: "浓缩", v: ["1 shot", "2 shot"] },
+        { c: "缸", l: "香蕉", v: ["35 g", "40 g"] },
+        { c: "缸", l: "燕麦奶", v: "100 ml 线" },
+        { c: "缸", l: "牛奶", v: ["300 ml 线", "350 ml 线"] }
+      ]
+    }
+  },
+  "马达加斯加香草籽": {
+    iced: {
+      sizes: ["标", "大"],
+      steps: [
+        { c: "杯", l: "香草糖", v: ["10 ml", "15 ml"] },
+        { c: "杯", l: "牛奶", v: "按冰量" },
+        { c: "杯", l: "浓缩", v: ["2 shot", "3 shot"] }
+      ]
+    },
+    hot: {
+      sizes: ["小", "标", "大"],
+      steps: [
+        { c: "杯", l: "香草糖", v: ["5 ml", "10 ml", "15 ml"] },
+        { c: "杯", l: "浓缩", v: ["1 shot", "2 shot", "3 shot"] },
+        { c: "缸", l: "牛奶", v: ["250 ml 线", "300 ml 线", "350 ml 线"] }
       ]
     }
   }
@@ -635,6 +675,7 @@ function render(q) {
 function renderRecipe(data) {
   const n = data.sizes.length;
   const cols = "minmax(84px,1fr) repeat(" + n + ",1fr)";
+  const vv = n >= 3 ? "17px" : "21px";   /* 三档时列窄，字号降一档 */
 
   let html = '<div class="colhead" style="grid-template-columns:' + cols + '">';
   html += '<span class="c">步骤</span>';
@@ -653,7 +694,7 @@ function renderRecipe(data) {
     html += '<div class="block">';
     html += '<div class="grouphead">' + g.c + "</div>";
     for (const st of g.rows) {
-      html += '<div class="row" style="grid-template-columns:' + cols + '">';
+      html += '<div class="row" style="grid-template-columns:' + cols + ';--vv:' + vv + '">';
       html += '<span class="lb">' + st.l + "</span>";
       if (Array.isArray(st.v)) {
         for (const v of st.v) html += '<span class="vv">' + v + "</span>";
