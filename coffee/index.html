@@ -225,6 +225,12 @@ h1{
   padding:13px 14px;
 }
 .row + .row{border-top:1px solid rgba(255,255,255,.045)}
+.row + .note-row,.note-row + .row{border-top:1px solid rgba(255,255,255,.045)}
+.note-row{
+  padding:12px 14px 13px;
+  font-size:13.5px;color:var(--ink-2);line-height:1.55;
+}
+.note-row::before{content:"→ ";color:var(--group,var(--accent));font-weight:700}
 .row .lb{font-size:16px;color:var(--ink-2);text-align:center}
 .row .vv{
   text-align:center;font-size:17px;font-weight:650;color:var(--ink);
@@ -566,6 +572,18 @@ const RECIPES = {
         { c: "奶缸", l: "奶基", v: ["至 250", "至 300", "至 350"] }
       ]
     }
+  },
+  "苹果树下": {
+    iced: {
+      sizes: ["标杯", "大杯"],
+      steps: [
+        { c: "奶缸", l: "苹果汁", v: ["80 g", "100 g"] },
+        { c: "奶缸", l: "去冰水", v: "100 g" },
+        { c: "奶缸", l: "浓缩", v: "1 shot" },
+        { c: "奶缸", l: "冰块", v: ["至 300", "至 400"] },
+        { c: "奶缸", note: "蒸汽打发 5 秒后倒入冰杯" }
+      ]
+    }
   }
 };;
 
@@ -807,6 +825,10 @@ function renderRecipe(data) {
     html += '<div class="block">';
     html += '<div class="grouphead">' + g.c + "</div>";
     for (const st of g.rows) {
+      if (st.note) {
+        html += '<div class="note-row">' + st.note + "</div>";
+        continue;
+      }
       html += '<div class="row" style="grid-template-columns:' + cols + '">';
       html += '<span class="lb">' + st.l + "</span>";
       if (Array.isArray(st.v)) {
