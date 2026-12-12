@@ -52,7 +52,7 @@ body{
 .prompt{padding:0 14px 12px;font-size:12.5px;color:var(--dim)}
 .prompt span{color:var(--green)}
 .entry{
-  display:flex;align-items:center;gap:12px;
+  display:flex;align-items:center;gap:9px;
   padding:13px 14px;
   text-decoration:none;color:var(--ink);
   border-radius:6px;
@@ -61,6 +61,8 @@ body{
 }
 @media (min-width:520px){.entry{font-size:23px}}
 .entry:before{content:">";color:var(--green);opacity:.5;transition:opacity .12s ease}
+.entry .ico{flex:none;width:1.35em;text-align:center;font-size:.95em;line-height:1}
+.entry .nm{white-space:nowrap}
 .entry:hover,.entry:focus-visible{background:var(--hover);color:var(--ink-bright);outline:none}
 .entry:hover:before,.entry:focus-visible:before{opacity:1}
 .entry:active{background:#232827}
@@ -78,9 +80,9 @@ body{
   <div class="bar"><i></i><i></i><i></i><b>~/tools</b></div>
   <div class="body">
     <div class="prompt"><span>$</span> ls</div>
-    <a class="entry" href="/bead-pattern/">Bead Pattern</a>
-    <a class="entry" href="/2048-leap/">2048 Leap</a>
-    <a class="entry" href="/coffee-recipe/">Coffee Recipe</a>
+    <a class="entry" href="/bead-pattern/"><span class="ico">🧩</span><span class="nm">Bead Pattern</span></a>
+    <a class="entry" href="/2048-leap/"><span class="ico">🕹️</span><span class="nm">2048 Leap</span></a>
+    <a class="entry" href="/coffee-recipe/"><span class="ico">☕️</span><span class="nm">Coffee Recipe</span></a>
     <span class="cursor"></span>
   </div>
 </div>
