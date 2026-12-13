@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101010">
+<meta name="theme-color" content="#08131f">
 <title>Dino Run</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; background: #101010; }
+  html, body { height: 100%; overflow: hidden; background: #08131f; }
   body {
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
@@ -53,6 +53,52 @@
   /* 障碍：代码里常见的符号 */
   var GLYPHS = ['#', '@', '\$', '%', '~', '&', '*', '!', '?', '^', '+', '='];
 
+  /* ---------- 深海背景 ---------- */
+  var bgGrad = null;
+  function makeBg() {
+    var c = document.createElement('canvas');
+    c.width = 1; c.height = 256;
+    var g = c.getContext('2d');
+    var gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0.00, '#08131f');
+    gr.addColorStop(0.45, '#0a1a2a');
+    gr.addColorStop(0.78, '#0b2334');
+    gr.addColorStop(1.00, '#10344a');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 1, 256);
+    bgGrad = c;
+  }
+
+  var bubbles = [];
+  function initBubbles() {
+    bubbles = [];
+    var n = Math.max(10, Math.round(W / 55));
+    for (var i = 0; i < n; i++) {
+      bubbles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.4 + Math.random() * 3.0,
+        v: 6 + Math.random() * 16,
+        a: 0.10 + Math.random() * 0.20
+      });
+    }
+  }
+
+  function drawBubbles(dt) {
+    for (var i = 0; i < bubbles.length; i++) {
+      var b = bubbles[i];
+      b.y -= b.v * dt * 0.06;
+      b.x -= dist * 0.004;
+      if (b.y < -12) { b.y = H + 12; b.x = Math.random() * W; }
+      if (b.x < -12) b.x = W + 12;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, 6.2832);
+      ctx.strokeStyle = 'rgba(175,220,250,' + b.a + ')';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
   var state = 'ready';
   var score = 0, best = 0, speed = 0, dist = 0;
   var speedBase = 5.2;
@@ -75,6 +121,7 @@
     groundY = Math.round(H * 0.78);
     SCALE = Math.max(2, Math.min(4, Math.round(H / 190)));
     if (state === 'ready') resetDino();
+    if (bubbles.length) initBubbles();
   }
 
   function resetDino() {
@@ -99,17 +146,48 @@
     if (dino.onGround) { dino.vy = JUMP_V; dino.onGround = false; }
   }
 
+  /* 顶部两条很淡的波浪，提醒这是水面下 */
+  function drawSurface() {
+    ctx.lineWidth = 1.5;
+    for (var k = 0; k < 2; k++) {
+      ctx.strokeStyle = 'rgba(130,195,240,' + (0.13 - k * 0.05) + ')';
+      ctx.beginPath();
+      var yy = H * 0.11 + k * 10;
+      for (var x = 0; x <= W; x += 14) {
+        var y = yy + Math.sin(x * 0.013 + frame * 0.02 + k * 1.7) * 3.5;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
   function drawGround() {
-    ctx.fillStyle = COL_DIM;
-    var len = 32, off = dist % len;
-    for (var x = -off; x < W; x += len) {
-      ctx.fillRect(Math.round(x), groundY, 18, 2);
+    // 线下方的一层柔光，像水面反光
+    var g = ctx.createLinearGradient(0, groundY - 46, 0, groundY + 22);
+    g.addColorStop(0, 'rgba(80,165,225,0)');
+    g.addColorStop(0.56, 'rgba(80,165,225,0.22)');
+    g.addColorStop(1, 'rgba(80,165,225,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, groundY - 46, W, 68);
+
+    // 主线
+    ctx.fillStyle = 'rgba(90,165,215,0.55)';
+    ctx.fillRect(0, groundY, W, 1.5);
+
+    // 滚动亮段
+    ctx.fillStyle = 'rgba(150,215,255,0.8)';
+    var len = 44, step = len * 2, off = dist % step;
+    for (var x = -off; x < W; x += step) {
+      ctx.fillRect(Math.round(x), groundY, len, 1.5);
     }
   }
 
   function drawWhale() {
     var w = WHALE_W * SCALE, h = WHALE_H * SCALE;
-    var x = Math.round(dino.x), y = Math.round(dino.y);
+    var x = Math.round(dino.x);
+    /* 水里的轻微起伏，只影响绘制，不影响碰撞 */
+    var bob = dino.onGround ? Math.sin(frame * 0.09) * 1.6 : 0;
+    var y = Math.round(dino.y + bob);
     if (!whaleReady) {
       ctx.fillStyle = '#4d6bfe';
       ctx.fillRect(x, y, w, h);
@@ -273,8 +351,10 @@
 
     update(dt);
 
-    ctx.fillStyle = '#101010';
-    ctx.fillRect(0, 0, W, H);
+    if (bgGrad) ctx.drawImage(bgGrad, 0, 0, W, H);
+    else { ctx.fillStyle = '#0a1a2a'; ctx.fillRect(0, 0, W, H); }
+    drawBubbles(dt);
+    drawSurface();
     drawGround();
     drawObstacles();
     drawWhale();
@@ -299,7 +379,9 @@
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
 
+  makeBg();
   resize();
+  initBubbles();
   reset();
   requestAnimationFrame(loop);
 })();
