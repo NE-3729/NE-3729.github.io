@@ -53,13 +53,24 @@
   var c = document.getElementById('container');
   if (!c) return;
 
+  /* 读 env(safe-area-inset-bottom)：iPhone 的 Home Indicator 区域不计入 innerHeight，
+     不补上这一截，竖屏时画布就会比屏幕矮，底部露黑 */
+  function safeBottom() {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)';
+    document.body.appendChild(probe);
+    var v = parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+    probe.remove();
+    return v;
+  }
+
   function apply() {
     var vw = window.innerWidth || document.documentElement.clientWidth || 360;
     var vh = Math.max(
       window.innerHeight || 0,
       document.documentElement.clientHeight || 0,
       window.visualViewport ? window.visualViewport.height : 0
-    );
+    ) + safeBottom();
     var w = Math.max(vw, vh * AR);
     c.style.setProperty('width', Math.round(w) + 'px', 'important');
     c.style.setProperty('height', Math.round(w / AR) + 'px', 'important');
