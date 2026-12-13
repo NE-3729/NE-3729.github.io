@@ -233,7 +233,10 @@
     spawnGap -= v;
     if (spawnGap <= 0) {
       spawn();
-      spawnGap = Math.max(220, 460 - speed * 12) + Math.random() * 160;
+      /* 间距按「速度 × 帧数」算，不是固定像素：
+         否则速度涨 3 倍时，两个障碍之间的时间只剩 1/3，而且间距会小于一次跳跃的水平距离，
+         跳过第一个必然落到第二个上。65~100 帧 ≈ 1~1.7 秒，跳跃占其中 26 帧 */
+      spawnGap = speed * (65 + Math.random() * 35);
     }
 
     var box = {
