@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>Dino Run</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: #101010; }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+  'use strict';
+
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1, groundY = 0;
+
+  /* ---------------- 像素图（面朝右，14 x 16） ---------------- */
+  var DINO_HEAD = [
+    "........#####...",
+    ".......#######..",
+    ".......##.####..",
+    ".......#######..",
+    ".......######...",
+    ".......####.....",
+    "....#######.....",
+    "..#..#########..",
+    ".##.#########...",
+    ".###########....",
+    "..##########....",
+    "...#########....",
+    "....########....",
+    ".....######....."
+  ];
+  var LEGS_A = [
+    ".....###..###...",
+    ".....###...###..",
+    ".....###....##.."
+  ];
+  var LEGS_B = [
+    "....###...###...",
+    "...###.....###..",
+    "..###.......##.."
+  ];
+  var LEGS_FLY = [
+    ".....######.....",
+    ".....###..##....",
+    "................"
+  ];
+
+  function dinoFrame(legs) { return DINO_HEAD.concat(legs); }
+
+  var DINO_A = dinoFrame(LEGS_A);
+  var DINO_B = dinoFrame(LEGS_B);
+  var DINO_JUMP = dinoFrame(LEGS_FLY);
+
+  var DINO_W = 16, DINO_H = 17;
+
+  /* ---------------- 配色 ---------------- */
+  var COL_FG = '#d8d8d0';
+  var COL_DIM = '#4a4a46';
+  var COL_ACCENT = '#8fae7a';
+
+  /* ---------------- 状态 ---------------- */
+  var state = 'ready';        // ready | playing | over
+  var score = 0;
+  var best = 0;
+  var speed = 0;
+  var speedBase = 5.2;
+  var dist = 0;
+  var obstacles = [];
+  var spawnGap = 0;
+  var frame = 0;
+  var lastT = 0;
+  var acc = 0;
+  var gameOverAt = 0;
+
+  var dino = { x: 0, y: 0, vy: 0, onGround: true };
+  var SCALE = 3;
+  var GRAVITY = 0.9;
+  var JUMP_V = -11.5;
+
+  try { best = parseInt(localStorage.getItem('dinoBest') || '0', 10) || 0; } catch (e) {}
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth || window.innerWidth;
+    H = cv.clientHeight || window.innerHeight;
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    groundY = Math.round(H * 0.78);
+    SCALE = Math.max(2, Math.min(4, Math.round(H / 190)));
+    if (state === 'ready') resetDino();
+  }
+
+  function resetDino() {
+    dino.x = Math.round(W * 0.1);
+    dino.y = groundY - DINO_H * SCALE;
+    dino.vy = 0;
+    dino.onGround = true;
+  }
+
+  function reset() {
+    score = 0;
+    dist = 0;
+    speed = speedBase;
+    obstacles = [];
+    spawnGap = 320;
+    acc = 0;
+    frame = 0;
+    resetDino();
+  }
+
+  function jump() {
+    if (state === 'ready') {
+      state = 'playing';
+      reset();
+      lastT = 0;
+      return;
+    }
+    if (state === 'over') {
+      if (performance.now() - gameOverAt < 400) return;
+      state = 'playing';
+      reset();
+      lastT = 0;
+      return;
+    }
+    if (dino.onGround) {
+      dino.vy = JUMP_V;
+      dino.onGround = false;
+    }
+  }
+
+  /* ---------------- 绘制 ---------------- */
+  function px(matrix, ox, oy, s, color) {
+    ctx.fillStyle = color;
+    for (var y = 0; y < matrix.length; y++) {
+      var row = matrix[y];
+      for (var x = 0; x < row.length; x++) {
+        if (row.charCodeAt(x) === 35) {   // '#'
+          ctx.fillRect(ox + x * s, oy + y * s, s, s);
+        }
+      }
+    }
+  }
+
+  function drawGround() {
+    ctx.fillStyle = COL_DIM;
+    var y = groundY;
+    var dash = 18, gap = 14, len = dash + gap;
+    var off = dist % len;
+    for (var x = -off; x < W; x += len) {
+      ctx.fillRect(Math.round(x), y, dash, 2);
+    }
+  }
+
+  function drawDino() {
+    var m;
+    if (!dino.onGround) m = DINO_JUMP;
+    else m = (Math.floor(frame / 6) % 2 === 0) ? DINO_A : DINO_B;
+    px(m, Math.round(dino.x), Math.round(dino.y), SCALE, state === 'over' ? '#8a8a80' : COL_FG);
+  }
+
+  function drawObstacles() {
+    for (var i = 0; i < obstacles.length; i++) {
+      var o = obstacles[i];
+      if (o.type === 'cactus') {
+        drawCactus(o);
+      }
+    }
+  }
+
+  /* 仙人掌：细主干 + 两条末端上翘的臂 */
+  function drawCactus(o) {
+    var s = o.scale, uh = o.hUnits;
+    ctx.fillStyle = COL_FG;
+    for (var i = 0; i < o.units; i++) {
+      var bx = Math.round(o.x + i * o.unitW);
+      var cw = Math.round(2.5 * s);
+      var cx = Math.round(bx + (o.unitW - cw) / 2);
+      var top = Math.round(o.y);
+      var hgt = uh * s;
+      ctx.fillRect(cx, top, cw, hgt);
+
+      if (uh >= 10) {
+        var aw = Math.round(1.8 * s);
+        var len = Math.round(4.2 * s);
+        var up = Math.round(4.5 * s);
+        var yL = Math.round(top + hgt * 0.55);
+        var yR = Math.round(top + hgt * 0.30);
+        ctx.fillRect(cx - len, yL, len, aw);
+        ctx.fillRect(cx - len, yL - up + aw, aw, up);
+        ctx.fillRect(cx + cw, yR, len, aw);
+        ctx.fillRect(cx + cw + len - aw, yR - up + aw, aw, up);
+      }
+    }
+  }
+
+  function drawScore() {
+    ctx.fillStyle = COL_DIM;
+    ctx.font = '600 ' + Math.round(Math.max(13, H * 0.028)) + 'px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    var pad = Math.round(W * 0.04);
+    var top = Math.round(H * 0.055);
+    var s = String(Math.floor(score)).padStart(5, '0');
+    ctx.fillText(s, W - pad, top);
+    if (best > 0) {
+      ctx.fillStyle = '#3a3a36';
+      ctx.font = '600 ' + Math.round(Math.max(11, H * 0.022)) + 'px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('HI ' + String(Math.floor(best)).padStart(5, '0'), W - pad, top + Math.round(H * 0.042));
+    }
+    ctx.textAlign = 'left';
+  }
+
+  function drawOverlay() {
+    var cx = W / 2;
+    if (state === 'ready') {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = COL_FG;
+      ctx.font = '600 ' + Math.round(Math.max(15, H * 0.032)) + 'px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('TAP TO START', cx, H * 0.42);
+      ctx.fillStyle = COL_DIM;
+      ctx.font = Math.round(Math.max(11, H * 0.022)) + 'px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('tap / space', cx, H * 0.42 + Math.round(H * 0.055));
+      ctx.textAlign = 'left';
+    } else if (state === 'over') {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = COL_FG;
+      ctx.font = '700 ' + Math.round(Math.max(16, H * 0.034)) + 'px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('GAME OVER', cx, H * 0.40);
+      ctx.fillStyle = COL_ACCENT;
+      ctx.font = Math.round(Math.max(11, H * 0.023)) + 'px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('tap to retry', cx, H * 0.40 + Math.round(H * 0.055));
+      ctx.textAlign = 'left';
+    }
+  }
+
+  /* ---------------- 逻辑 ---------------- */
+  function spawn() {
+    var s = SCALE;
+    var hUnits = 11 + Math.floor(Math.random() * 4);         // 11~14 格高
+    var units = 1 + Math.floor(Math.random() * 3);           // 1~3 株
+    var unitW = 6 * s;
+    obstacles.push({
+      type: 'cactus',
+      x: W + 40,
+      y: groundY - hUnits * s,
+      w: units * unitW,
+      h: hUnits * s,
+      units: units,
+      unitW: unitW,
+      hUnits: hUnits,
+      scale: s,
+      passed: false
+    });
+  }
+
+  function hit(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function update(dt) {
+    if (state !== 'playing') return;
+
+    // 速度随时间提升（分数驱动）
+    speed = speedBase + Math.min(10, score / 70);
+    var v = speed * dt * 0.06;
+    dist += v;
+
+    // 恐龙物理
+    if (!dino.onGround) {
+      dino.vy += GRAVITY * dt * 0.06;
+      dino.y += dino.vy * dt * 0.06;
+      var floor = groundY - DINO_H * SCALE;
+      if (dino.y >= floor) { dino.y = floor; dino.vy = 0; dino.onGround = true; }
+    }
+
+    // 生成
+    spawnGap -= v;
+    if (spawnGap <= 0) {
+      spawn();
+      spawnGap = Math.max(220, 460 - speed * 12) + Math.random() * 160;
+    }
+
+    // 移动 / 碰撞 / 计分
+    var dbox = {
+      x: dino.x + 4 * SCALE,
+      y: dino.y + 2 * SCALE,
+      w: (DINO_W - 6) * SCALE,
+      h: (DINO_H - 4) * SCALE
+    };
+    for (var i = obstacles.length - 1; i >= 0; i--) {
+      var o = obstacles[i];
+      o.x -= v;
+      if (hit(dbox, o)) {
+        state = 'over';
+        gameOverAt = performance.now();
+        if (score > best) {
+          best = Math.floor(score);
+          try { localStorage.setItem('dinoBest', String(best)); } catch (e) {}
+        }
+        return;
+      }
+      if (!o.passed && o.x + o.w < dino.x) { o.passed = true; score += 10; }
+      if (o.x + o.w < -80) obstacles.splice(i, 1);
+    }
+
+    score += dt * 0.010;
+    frame += dt * 0.06;
+  }
+
+  function loop(t) {
+    if (!lastT) lastT = t;
+    var dt = Math.min(50, t - lastT);
+    lastT = t;
+    acc += dt;
+    if (acc > 200) acc = 200;
+
+    update(dt);
+
+    ctx.fillStyle = '#101010';
+    ctx.fillRect(0, 0, W, H);
+    drawGround();
+    drawObstacles();
+    drawDino();
+    drawScore();
+    drawOverlay();
+
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------------- 输入 ---------------- */
+  function onPress(e) {
+    if (e && e.cancelable) e.preventDefault();
+    jump();
+  }
+
+  window.addEventListener('touchstart', onPress, { passive: false });
+  window.addEventListener('mousedown', onPress);
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
+      e.preventDefault();
+      jump();
+    }
+  });
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
+
+  resize();
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
