@@ -28,70 +28,29 @@
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, DPR = 1, groundY = 0;
 
-  /* ---------------- 像素图（面朝右，14 x 16） ---------------- */
-  var DINO_HEAD = [
-    "........#####...",
-    ".......#######..",
-    ".......##.####..",
-    ".......#######..",
-    ".......######...",
-    ".......####.....",
-    "....#######.....",
-    "..#..#########..",
-    ".##.#########...",
-    ".###########....",
-    "..##########....",
-    "...#########....",
-    "....########....",
-    ".....######....."
-  ];
-  var LEGS_A = [
-    ".....###..###...",
-    ".....###...###..",
-    ".....###....##.."
-  ];
-  var LEGS_B = [
-    "....###...###...",
-    "...###.....###..",
-    "..###.......##.."
-  ];
-  var LEGS_FLY = [
-    ".....######.....",
-    ".....###..##....",
-    "................"
-  ];
+  /* 鲸鱼 sprite：26 x 20 逻辑像素，朝右（原图朝左，绘制时翻转） */
+  var WHALE_W = 26, WHALE_H = 20;
+  var whale = new Image();
+  var whaleReady = false;
+  whale.onload = function () { whaleReady = true; };
+  whale.src = 'data:image/png;base64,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';
 
-  function dinoFrame(legs) { return DINO_HEAD.concat(legs); }
-
-  var DINO_A = dinoFrame(LEGS_A);
-  var DINO_B = dinoFrame(LEGS_B);
-  var DINO_JUMP = dinoFrame(LEGS_FLY);
-
-  var DINO_W = 16, DINO_H = 17;
-
-  /* ---------------- 配色 ---------------- */
   var COL_FG = '#d8d8d0';
   var COL_DIM = '#4a4a46';
   var COL_ACCENT = '#8fae7a';
+  var COL_WHALE_GLOW = 'rgba(77,107,254,0.18)';
 
-  /* ---------------- 状态 ---------------- */
-  var state = 'ready';        // ready | playing | over
-  var score = 0;
-  var best = 0;
-  var speed = 0;
+  /* 障碍：代码里常见的符号 */
+  var GLYPHS = ['#', '@', '\$', '%', '~', '&', '*', '!', '?', '^', '+', '='];
+
+  var state = 'ready';
+  var score = 0, best = 0, speed = 0, dist = 0;
   var speedBase = 5.2;
-  var dist = 0;
   var obstacles = [];
-  var spawnGap = 0;
-  var frame = 0;
-  var lastT = 0;
-  var acc = 0;
-  var gameOverAt = 0;
-
+  var spawnGap = 0, frame = 0, lastT = 0, gameOverAt = 0;
   var dino = { x: 0, y: 0, vy: 0, onGround: true };
   var SCALE = 3;
-  var GRAVITY = 0.9;
-  var JUMP_V = -11.5;
+  var GRAVITY = 0.9, JUMP_V = -11.5;
 
   try { best = parseInt(localStorage.getItem('dinoBest') || '0', 10) || 0; } catch (e) {}
 
@@ -109,117 +68,76 @@
   }
 
   function resetDino() {
-    dino.x = Math.round(W * 0.1);
-    dino.y = groundY - DINO_H * SCALE;
+    dino.x = Math.round(W * 0.10);
+    dino.y = groundY - WHALE_H * SCALE;
     dino.vy = 0;
     dino.onGround = true;
   }
 
   function reset() {
-    score = 0;
-    dist = 0;
-    speed = speedBase;
-    obstacles = [];
-    spawnGap = 320;
-    acc = 0;
-    frame = 0;
+    score = 0; dist = 0; speed = speedBase;
+    obstacles = []; spawnGap = 320; frame = 0;
     resetDino();
   }
 
   function jump() {
-    if (state === 'ready') {
-      state = 'playing';
-      reset();
-      lastT = 0;
-      return;
-    }
+    if (state === 'ready') { state = 'playing'; reset(); lastT = 0; return; }
     if (state === 'over') {
       if (performance.now() - gameOverAt < 400) return;
-      state = 'playing';
-      reset();
-      lastT = 0;
-      return;
+      state = 'playing'; reset(); lastT = 0; return;
     }
-    if (dino.onGround) {
-      dino.vy = JUMP_V;
-      dino.onGround = false;
-    }
-  }
-
-  /* ---------------- 绘制 ---------------- */
-  function px(matrix, ox, oy, s, color) {
-    ctx.fillStyle = color;
-    for (var y = 0; y < matrix.length; y++) {
-      var row = matrix[y];
-      for (var x = 0; x < row.length; x++) {
-        if (row.charCodeAt(x) === 35) {   // '#'
-          ctx.fillRect(ox + x * s, oy + y * s, s, s);
-        }
-      }
-    }
+    if (dino.onGround) { dino.vy = JUMP_V; dino.onGround = false; }
   }
 
   function drawGround() {
     ctx.fillStyle = COL_DIM;
-    var y = groundY;
-    var dash = 18, gap = 14, len = dash + gap;
-    var off = dist % len;
+    var len = 32, off = dist % len;
     for (var x = -off; x < W; x += len) {
-      ctx.fillRect(Math.round(x), y, dash, 2);
+      ctx.fillRect(Math.round(x), groundY, 18, 2);
     }
   }
 
-  function drawDino() {
-    var m;
-    if (!dino.onGround) m = DINO_JUMP;
-    else m = (Math.floor(frame / 6) % 2 === 0) ? DINO_A : DINO_B;
-    px(m, Math.round(dino.x), Math.round(dino.y), SCALE, state === 'over' ? '#8a8a80' : COL_FG);
+  function drawWhale() {
+    var w = WHALE_W * SCALE, h = WHALE_H * SCALE;
+    var x = Math.round(dino.x), y = Math.round(dino.y);
+    if (!whaleReady) {
+      ctx.fillStyle = '#4d6bfe';
+      ctx.fillRect(x, y, w, h);
+      return;
+    }
+    // 落地时底部有一圈很淡的蓝光，跳起来时没有
+    if (dino.onGround) {
+      ctx.fillStyle = COL_WHALE_GLOW;
+      ctx.fillRect(x + 2, y + h - 2, w - 4, 3);
+    }
+    ctx.save();
+    ctx.translate(x + w, y);
+    ctx.scale(-1, 1);           // 原图朝左，翻过来朝右
+    ctx.drawImage(whale, 0, 0, w, h);
+    ctx.restore();
   }
 
   function drawObstacles() {
+    ctx.textBaseline = 'alphabetic';
     for (var i = 0; i < obstacles.length; i++) {
       var o = obstacles[i];
-      if (o.type === 'cactus') {
-        drawCactus(o);
-      }
-    }
-  }
-
-  /* 仙人掌：细主干 + 两条末端上翘的臂 */
-  function drawCactus(o) {
-    var s = o.scale, uh = o.hUnits;
-    ctx.fillStyle = COL_FG;
-    for (var i = 0; i < o.units; i++) {
-      var bx = Math.round(o.x + i * o.unitW);
-      var cw = Math.round(2.5 * s);
-      var cx = Math.round(bx + (o.unitW - cw) / 2);
-      var top = Math.round(o.y);
-      var hgt = uh * s;
-      ctx.fillRect(cx, top, cw, hgt);
-
-      if (uh >= 10) {
-        var aw = Math.round(1.8 * s);
-        var len = Math.round(4.2 * s);
-        var up = Math.round(4.5 * s);
-        var yL = Math.round(top + hgt * 0.55);
-        var yR = Math.round(top + hgt * 0.30);
-        ctx.fillRect(cx - len, yL, len, aw);
-        ctx.fillRect(cx - len, yL - up + aw, aw, up);
-        ctx.fillRect(cx + cw, yR, len, aw);
-        ctx.fillRect(cx + cw + len - aw, yR - up + aw, aw, up);
+      ctx.fillStyle = COL_FG;
+      ctx.font = '700 ' + o.size + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.textAlign = 'left';
+      for (var k = 0; k < o.glyphs.length; k++) {
+        ctx.fillText(o.glyphs[k], o.x + k * o.chW, o.y + o.size);
       }
     }
   }
 
   function drawScore() {
-    ctx.fillStyle = COL_DIM;
-    ctx.font = '600 ' + Math.round(Math.max(13, H * 0.028)) + 'px ui-monospace, Menlo, Consolas, monospace';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'top';
     var pad = Math.round(W * 0.04);
     var top = Math.round(H * 0.055);
-    var s = String(Math.floor(score)).padStart(5, '0');
-    ctx.fillText(s, W - pad, top);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = COL_DIM;
+    ctx.font = '600 ' + Math.round(Math.max(13, H * 0.028)) + 'px ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillText(String(Math.floor(score)).padStart(5, '0'), W - pad, top);
     if (best > 0) {
       ctx.fillStyle = '#3a3a36';
       ctx.font = '600 ' + Math.round(Math.max(11, H * 0.022)) + 'px ui-monospace, Menlo, Consolas, monospace';
@@ -230,45 +148,43 @@
 
   function drawOverlay() {
     var cx = W / 2;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     if (state === 'ready') {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
       ctx.fillStyle = COL_FG;
       ctx.font = '600 ' + Math.round(Math.max(15, H * 0.032)) + 'px ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText('TAP TO START', cx, H * 0.42);
+      ctx.fillText('TAP TO START', cx, H * 0.40);
       ctx.fillStyle = COL_DIM;
       ctx.font = Math.round(Math.max(11, H * 0.022)) + 'px ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText('tap / space', cx, H * 0.42 + Math.round(H * 0.055));
-      ctx.textAlign = 'left';
+      ctx.fillText('tap / space', cx, H * 0.40 + Math.round(H * 0.055));
     } else if (state === 'over') {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
       ctx.fillStyle = COL_FG;
       ctx.font = '700 ' + Math.round(Math.max(16, H * 0.034)) + 'px ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText('GAME OVER', cx, H * 0.40);
+      ctx.fillText('GAME OVER', cx, H * 0.38);
       ctx.fillStyle = COL_ACCENT;
       ctx.font = Math.round(Math.max(11, H * 0.023)) + 'px ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText('tap to retry', cx, H * 0.40 + Math.round(H * 0.055));
-      ctx.textAlign = 'left';
+      ctx.fillText('tap to retry', cx, H * 0.38 + Math.round(H * 0.055));
     }
+    ctx.textAlign = 'left';
   }
 
-  /* ---------------- 逻辑 ---------------- */
   function spawn() {
     var s = SCALE;
-    var hUnits = 11 + Math.floor(Math.random() * 4);         // 11~14 格高
-    var units = 1 + Math.floor(Math.random() * 3);           // 1~3 株
-    var unitW = 6 * s;
+    var size = (5 + Math.floor(Math.random() * 3)) * s;      // 15~21 * s 的字号
+    var count = 1 + Math.floor(Math.random() * 3);            // 1~3 个连排
+    var chW = Math.round(size * 0.62);
+    var glyphs = [];
+    for (var i = 0; i < count; i++) {
+      glyphs.push(GLYPHS[Math.floor(Math.random() * GLYPHS.length)]);
+    }
     obstacles.push({
-      type: 'cactus',
       x: W + 40,
-      y: groundY - hUnits * s,
-      w: units * unitW,
-      h: hUnits * s,
-      units: units,
-      unitW: unitW,
-      hUnits: hUnits,
-      scale: s,
+      y: groundY - size,
+      w: count * chW,
+      h: size,
+      size: size,
+      chW: chW,
+      glyphs: glyphs,
       passed: false
     });
   }
@@ -280,37 +196,34 @@
   function update(dt) {
     if (state !== 'playing') return;
 
-    // 速度随时间提升（分数驱动）
     speed = speedBase + Math.min(10, score / 70);
     var v = speed * dt * 0.06;
     dist += v;
 
-    // 恐龙物理
     if (!dino.onGround) {
       dino.vy += GRAVITY * dt * 0.06;
       dino.y += dino.vy * dt * 0.06;
-      var floor = groundY - DINO_H * SCALE;
+      var floor = groundY - WHALE_H * SCALE;
       if (dino.y >= floor) { dino.y = floor; dino.vy = 0; dino.onGround = true; }
     }
 
-    // 生成
     spawnGap -= v;
     if (spawnGap <= 0) {
       spawn();
       spawnGap = Math.max(220, 460 - speed * 12) + Math.random() * 160;
     }
 
-    // 移动 / 碰撞 / 计分
-    var dbox = {
-      x: dino.x + 4 * SCALE,
-      y: dino.y + 2 * SCALE,
-      w: (DINO_W - 6) * SCALE,
-      h: (DINO_H - 4) * SCALE
+    var box = {
+      x: dino.x + 3 * SCALE,
+      y: dino.y + 3 * SCALE,
+      w: (WHALE_W - 6) * SCALE,
+      h: (WHALE_H - 5) * SCALE
     };
     for (var i = obstacles.length - 1; i >= 0; i--) {
       var o = obstacles[i];
       o.x -= v;
-      if (hit(dbox, o)) {
+      var ob = { x: o.x + 2, y: o.y + 2, w: o.w - 4, h: o.h - 4 };
+      if (hit(box, ob)) {
         state = 'over';
         gameOverAt = performance.now();
         if (score > best) {
@@ -331,8 +244,6 @@
     if (!lastT) lastT = t;
     var dt = Math.min(50, t - lastT);
     lastT = t;
-    acc += dt;
-    if (acc > 200) acc = 200;
 
     update(dt);
 
@@ -340,19 +251,17 @@
     ctx.fillRect(0, 0, W, H);
     drawGround();
     drawObstacles();
-    drawDino();
+    drawWhale();
     drawScore();
     drawOverlay();
 
     requestAnimationFrame(loop);
   }
 
-  /* ---------------- 输入 ---------------- */
   function onPress(e) {
     if (e && e.cancelable) e.preventDefault();
     jump();
   }
-
   window.addEventListener('touchstart', onPress, { passive: false });
   window.addEventListener('mousedown', onPress);
   window.addEventListener('keydown', function (e) {
