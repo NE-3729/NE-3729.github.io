@@ -25,8 +25,10 @@
     document.documentElement.clientHeight || 0,
     window.visualViewport ? window.visualViewport.height : 0
   );
-  var longSide = Math.max(vw, vh);
-  var w = Math.max(vw, vh * AR, longSide * AR);
+  window.__OVERSCAN = 120;                  // 往下多留的像素，盖住 Home Indicator
+  var vh2 = vh + window.__OVERSCAN;
+  var longSide = Math.max(vw, vh2);
+  var w = Math.max(vw, vh2 * AR, longSide * AR);
   window.__AR = AR;
   window.__VW = Math.round(w);
   window.__VH = Math.round(w / AR);
@@ -70,7 +72,7 @@
       window.innerHeight || 0,
       document.documentElement.clientHeight || 0,
       window.visualViewport ? window.visualViewport.height : 0
-    ) + safeBottom();
+    ) + (window.__OVERSCAN || 0);
     var w = Math.max(vw, vh * AR);
     c.style.setProperty('width', Math.round(w) + 'px', 'important');
     c.style.setProperty('height', Math.round(w / AR) + 'px', 'important');
