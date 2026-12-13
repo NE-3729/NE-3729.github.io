@@ -15,13 +15,18 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="stylesheet" href="css/style.css?v=4">
 <script>
-/* 画布像素缓冲区按「背景图比例 × 足够大的视口」计算；显示尺寸交给 CSS 的 max()/vh 兜底，
-   这样地址栏收起、矮视口、安全区这些情况都不会露黑边 */
+/* 画布像素缓冲区按「背景图比例 × 足够大的视口」计算；显示尺寸由下面的脚本用 JS 直接设定，
+   不再依赖 CSS 的 100vh —— iOS 上 100vh 常常算得比实际屏幕矮，会导致上下露边 */
 (function () {
   var AR = 2834 / 1644;                       // 背景纹理宽高比
   var vw = window.innerWidth || document.documentElement.clientWidth || 360;
-  var vh = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+  var vh = Math.max(
+    window.innerHeight || 0,
+    document.documentElement.clientHeight || 0,
+    window.visualViewport ? window.visualViewport.height : 0
+  );
   var w = Math.max(vw, vh * AR);
+  window.__AR = AR;
   window.__VW = Math.round(w);
   window.__VH = Math.round(w / AR);
 })();
@@ -41,6 +46,15 @@
   <p class="hint">添加到主屏幕可全屏无边框</p>
 </div>
 
+<script>
+/* 用 JS 直接设定画布显示尺寸：不依赖 100vh，iOS 上更稳 */
+(function () {
+  var c = document.getElementById('container');
+  if (!c || !window.__VW || !window.__VH) return;
+  c.style.setProperty('width', window.__VW + 'px', 'important');
+  c.style.setProperty('height', window.__VH + 'px', 'important');
+})();
+</script>
 <script src="js/rain.js?v=4"></script>
 <script>
 (function () {

@@ -35,7 +35,9 @@ body {
   top: 50%;
   display: block;
   transform: translate3d(-50%, -50%, 0);
+  /* 首帧兜底：JS 执行前先用视口单位撑住，dvh 支持时优先用 dvh */
   width: max(100vw, calc(100vh * 1.7238)) !important;
+  width: max(100vw, calc(100dvh * 1.7238)) !important;
   height: auto !important;
   aspect-ratio: 2834 / 1644 !important;
 }
