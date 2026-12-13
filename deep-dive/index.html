@@ -9,7 +9,17 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   /* canvas 只能画到视口边界，画不到 Home Indicator 那块。
      CSS 背景能铺满整块屏幕，所以这里放渐变最底端的颜色接上去 */
-  html, body { height: 100%; overflow: hidden; background: #10344a; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    /* 背景交给 CSS：这样安全区（Home Indicator）也能铺到，canvas 做不到 */
+    background: linear-gradient(180deg,
+      #08131f 0%,
+      #0a1a2a 45%,
+      #0b2334 78%,
+      #10344a 100%);
+    background-color: #10344a;
+  }
   body {
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
@@ -17,7 +27,7 @@
     touch-action: manipulation;
     cursor: pointer;
   }
-  canvas { display: block; width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; background: transparent; }
 </style>
 </head>
 <body>
@@ -54,22 +64,6 @@
 
   /* 障碍：代码里常见的符号 */
   var GLYPHS = ['#', '@', '\$', '%', '~', '&', '*', '!', '?', '^', '+', '='];
-
-  /* ---------- 深海背景 ---------- */
-  var bgGrad = null;
-  function makeBg() {
-    var c = document.createElement('canvas');
-    c.width = 1; c.height = 256;
-    var g = c.getContext('2d');
-    var gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0.00, '#08131f');
-    gr.addColorStop(0.45, '#0a1a2a');
-    gr.addColorStop(0.78, '#0b2334');
-    gr.addColorStop(1.00, '#10344a');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 1, 256);
-    bgGrad = c;
-  }
 
   var bubbles = [];
   function initBubbles() {
@@ -355,8 +349,7 @@
 
     update(dt);
 
-    if (bgGrad) ctx.drawImage(bgGrad, 0, 0, W, H);
-    else { ctx.fillStyle = '#0a1a2a'; ctx.fillRect(0, 0, W, H); }
+    ctx.clearRect(0, 0, W, H);   // canvas 透明，背景是 CSS 的
     drawBubbles(dt);
     drawSurface();
     drawGround();
@@ -383,7 +376,6 @@
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
 
-  makeBg();
   resize();
   initBubbles();
   reset();
