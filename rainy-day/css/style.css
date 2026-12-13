@@ -9,11 +9,9 @@ body {
   /* canvas 画不到安全区（Home Indicator），但根元素背景可以铺到整块屏幕。
      这里放同一张背景纹理，缩放和位置由 JS 跟着 canvas 走，
      安全区露出来的那一小条就是画面的自然延续，不会出现色差 */
-  background-color: #433d3e;
-  background-image: url(../img/weather/texture-rain-bg.webp);
-  background-position: 50% 0;
-  background-repeat: no-repeat;
-  background-size: 100vw auto;
+  /* 【诊断用】纯红：如果底部安全区变红，说明根背景能铺到那儿；
+     如果还是别的颜色，说明这一层根本到不了 */
+  background: #ff0000;
   overscroll-behavior: none;
 }
 
