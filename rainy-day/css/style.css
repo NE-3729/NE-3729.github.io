@@ -6,8 +6,14 @@ html,
 body {
   height: 100%;
   overflow: hidden;
-  /* 用画面底部的颜色兜底：canvas 画不到安全区，露出来的部分靠这层色补上 */
-  background: #464042;
+  /* canvas 画不到安全区（Home Indicator），但根元素背景可以铺到整块屏幕。
+     这里放同一张背景纹理，缩放和位置由 JS 跟着 canvas 走，
+     安全区露出来的那一小条就是画面的自然延续，不会出现色差 */
+  background-color: #433d3e;
+  background-image: url(../img/weather/texture-rain-bg.webp);
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  background-size: 100vw auto;
   overscroll-behavior: none;
 }
 
@@ -27,7 +33,7 @@ body {
   right: 0;
   bottom: calc(-1 * env(safe-area-inset-bottom));
   overflow: hidden;
-  background: #464042;
+  background: transparent;
 }
 
 /* 画布由 JS 定像素尺寸，显示尺寸这里用视口单位兜住：

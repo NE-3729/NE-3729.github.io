@@ -76,6 +76,8 @@
     var w = Math.max(vw, vh * AR);
     c.style.setProperty('width', Math.round(w) + 'px', 'important');
     c.style.setProperty('height', Math.round(w / AR) + 'px', 'important');
+    /* 背景纹理按同一尺寸铺，保证安全区那条跟画面无缝 */
+    document.body.style.backgroundSize = Math.round(w) + 'px auto';
   }
 
   apply();
