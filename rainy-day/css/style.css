@@ -21,7 +21,12 @@ body {
 
 .stage {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* 容器底边往下多伸一截，正好是 Home Indicator 的高度：
+     iOS 把那条横条当成屏幕外的边框，不延伸到那儿，画布再大也会被容器裁掉 */
+  bottom: calc(-1 * env(safe-area-inset-bottom));
   overflow: hidden;
   background: #05070b;
 }
