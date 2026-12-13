@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tools">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
   --bg:#0e1010;
@@ -31,6 +32,7 @@ body{
   font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   display:flex;align-items:center;justify-content:center;
   padding:24px;
+  padding-top:calc(24px + env(safe-area-inset-top));
   -webkit-tap-highlight-color:transparent;
   -webkit-font-smoothing:antialiased;
 }
