@@ -7,7 +7,9 @@
 <title>Deep Dive</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; background: #08131f; }
+  /* canvas 只能画到视口边界，画不到 Home Indicator 那块。
+     CSS 背景能铺满整块屏幕，所以这里放渐变最底端的颜色接上去 */
+  html, body { height: 100%; overflow: hidden; background: #10344a; }
   body {
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
@@ -119,7 +121,9 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.imageSmoothingEnabled = false;
     groundY = Math.round(H * 0.78);
-    SCALE = Math.max(2, Math.min(4, Math.round(H / 190)));
+    /* 按短边算，横竖屏的角色大小才一致（之前按高度算，横屏会小一半） */
+    var shortSide = Math.min(W, H);
+    SCALE = Math.max(2, Math.min(5, Math.round(shortSide / 135)));
     if (state === 'ready') resetDino();
     if (bubbles.length) initBubbles();
   }
