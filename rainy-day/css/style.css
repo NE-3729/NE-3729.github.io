@@ -6,7 +6,8 @@ html,
 body {
   height: 100%;
   overflow: hidden;
-  background: #05070b;
+  /* 用画面底部的颜色兜底：canvas 画不到安全区，露出来的部分靠这层色补上 */
+  background: #464042;
   overscroll-behavior: none;
 }
 
@@ -24,10 +25,9 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  /* 测试值：故意超出很多，用来确认是不是这一层的问题 */
-  bottom: -120px;
+  bottom: calc(-1 * env(safe-area-inset-bottom));
   overflow: hidden;
-  background: #05070b;
+  background: #464042;
 }
 
 /* 画布由 JS 定像素尺寸，显示尺寸这里用视口单位兜住：
