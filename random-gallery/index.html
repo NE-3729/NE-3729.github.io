@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1511">
+<title>随机图 · 随机动漫 / 原神CosPlay</title>
+<style>
+  :root {
+    --paper: #1a1511;
+    --paper-soft: #241d16;
+    --ink: #f1e7d7;
+    --muted: #a99b87;
+    --line: #3b3025;
+    --accent: #e28a55;
+    --on-accent: #1b120a;
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body { margin: 0; padding: 0; }
+
+  html { background: var(--paper); color-scheme: dark; }
+
+  body {
+    min-height: 100svh;
+    display: flex;
+    justify-content: center;
+    color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  [hidden] { display: none !important; }
+
+  .app {
+    width: 100%;
+    max-width: 760px;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding:
+      calc(12px + env(safe-area-inset-top, 0px))
+      calc(16px + env(safe-area-inset-right, 0px))
+      calc(16px + env(safe-area-inset-bottom, 0px))
+      calc(16px + env(safe-area-inset-left, 0px));
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 40px;
+  }
+
+  .brand {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+    white-space: nowrap;
+    text-wrap: balance;
+  }
+
+  .modes {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .mode-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 8px 12px;
+    min-height: 36px;
+    border-radius: 999px;
+    touch-action: manipulation;
+    transition: background-color .15s ease, color .15s ease;
+  }
+
+  .mode-btn:hover:not(:disabled) { background: #322820; }
+
+  .mode-btn.active {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .mode-btn.active:hover:not(:disabled) { background: var(--accent); }
+  .mode-btn:disabled { cursor: default; opacity: .5; }
+  .mode-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ---------- 图片区 ---------- */
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+  }
+
+  #pic {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+  }
+
+  #pic.visible { opacity: 1; }
+  #pic.dim { opacity: .25; }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--paper);
+  }
+
+  .overlay.hidden { display: none; }
+
+  #status {
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .overlay.error #status { color: #ffb4a3; }
+
+  /* ---------- 底部操作 ---------- */
+  .footer {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .source {
+    margin: 0;
+    min-height: 16px;
+    text-align: left;
+    font-size: 12px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .btn {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--on-accent);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    touch-action: manipulation;
+    transition: background-color .15s ease, transform .15s ease;
+  }
+
+  .btn:hover:not(:disabled) { background: #ee9a63; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { cursor: default; opacity: .55; }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ---------- 小屏 / 横屏适配 ---------- */
+  @media (max-width: 380px) {
+    .brand { font-size: 16px; }
+    .modes { gap: 0; padding: 3px; }
+    .mode-btn { font-size: 12px; padding: 8px 10px; }
+  }
+
+  @media (max-width: 340px) {
+    .app {
+      padding-left: calc(10px + env(safe-area-inset-left, 0px));
+      padding-right: calc(10px + env(safe-area-inset-right, 0px));
+    }
+    .brand { font-size: 14px; }
+    .mode-btn { font-size: 11px; padding: 7px 8px; min-height: 34px; }
+  }
+
+  @media (max-height: 560px) {
+    .app { gap: 8px; }
+    .topbar { min-height: 36px; }
+    .mode-btn { min-height: 34px; padding: 6px 12px; }
+    .btn { min-height: 46px; padding: 10px 20px; font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .mode-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1 class="brand">Random Gallery</h1>
+      <div class="modes" role="group" aria-label="图片类别">
+        <button class="mode-btn active" type="button" data-mode="anime" aria-pressed="true">随机动漫</button>
+        <button class="mode-btn" type="button" data-mode="cosplay" aria-pressed="false">原神CosPlay</button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <img id="pic" alt="随机图片" hidden>
+      <div class="overlay" id="overlay">
+        <p id="status">正在加载…</p>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p class="source" id="source"></p>
+      <button class="btn" id="nextBtn" type="button">下一张</button>
+    </footer>
+  </main>
+
+<script>
+(() => {
+  const SOURCES = {
+    anime: [
+      { name: '樱道随机图', kind: 'image', url: 'https://www.dmoe.cc/random.php' },
+      { name: '岁次元随机图', kind: 'image', url: 'https://t.alcy.cc/moez' },
+      { name: '小小API 随机二次元', kind: 'json', url: 'https://v2.xxapi.cn/api/randomAcgPic?type=pc&return=json' },
+    ],
+    cosplay: [
+      { name: '小小API 原神 Cosplay', kind: 'json', url: 'https://v2.xxapi.cn/api/yscos?return=json' },
+    ],
+  };
+
+  const img = document.getElementById('pic');
+  const overlay = document.getElementById('overlay');
+  const statusEl = document.getElementById('status');
+  const nextBtn = document.getElementById('nextBtn');
+  const sourceEl = document.getElementById('source');
+  const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const cacheBust = (url) =>
+    url + (url.includes('?') ? '&' : '?') + '_=' + Date.now() + '_' + Math.random().toString(36).slice(2);
+
+  let mode = 'anime';
+  let animeIndex = 0;
+  let loading = false;
+
+  const SOURCE_LABELS = {
+    anime: '图源：樱道、岁次元、小小',
+    cosplay: '图源：小小',
+  };
+
+  function setOverlay(text, isError) {
+    overlay.classList.remove('hidden');
+    overlay.classList.toggle('error', !!isError);
+    statusEl.textContent = text;
+  }
+
+  function hideOverlay() {
+    overlay.classList.add('hidden');
+  }
+
+  function setBusy(busy) {
+    loading = busy;
+    nextBtn.disabled = busy;
+    modeBtns.forEach((btn) => { btn.disabled = busy; });
+  }
+
+  function loadImage(url, timeout = 25000) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        img.onload = img.onerror = null;
+        reject(new Error('图片加载超时'));
+      }, timeout);
+      img.onload = () => {
+        clearTimeout(timer);
+        img.onload = img.onerror = null;
+        resolve();
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        img.onload = img.onerror = null;
+        reject(new Error('图片加载失败'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function resolveJsonImage(source) {
+    const res = await fetch(cacheBust(source.url), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const text = await res.text();
+    const json = JSON.parse(text.replace(/^\uFEFF/, ''));
+    const url = typeof json.data === 'string' ? json.data : '';
+
+    if (json.code !== 200 || !/^https?:\/\//.test(url)) {
+      throw new Error(json.msg || '返回数据不对');
+    }
+    return url;
+  }
+
+  async function loadOne(source) {
+    if (source.kind === 'image') {
+      const url = cacheBust(source.url);
+      await loadImage(url);
+      return { url };
+    }
+
+    const url = await resolveJsonImage(source);
+    await loadImage(url);
+    return { url };
+  }
+
+  async function loadAnime() {
+    let lastError = null;
+    const total = SOURCES.anime.length;
+
+    for (let offset = 0; offset < total; offset++) {
+      const idx = (animeIndex + offset) % total;
+      const source = SOURCES.anime[idx];
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const result = await loadOne(source);
+          animeIndex = (idx + 1) % total;
+          return result;
+        } catch (err) {
+          lastError = err;
+          if (attempt === 0) await sleep(300);
+        }
+      }
+    }
+    throw lastError || new Error('全部图源都失败了');
+  }
+
+  async function loadCosplay() {
+    const source = SOURCES.cosplay[0];
+    let lastError = null;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await loadOne(source);
+      } catch (err) {
+        lastError = err;
+        if (attempt < 2) await sleep(400);
+      }
+    }
+    throw lastError || new Error('图源加载失败');
+  }
+
+  async function showNext() {
+    if (loading) return;
+
+    setBusy(true);
+    setOverlay('正在抽图…', false);
+    img.classList.add('dim');
+
+    try {
+      if (mode === 'anime') await loadAnime();
+      else await loadCosplay();
+
+      img.hidden = false;
+      img.classList.remove('dim');
+      img.classList.add('visible');
+      hideOverlay();
+    } catch (err) {
+      img.classList.remove('visible', 'dim');
+      img.hidden = true;
+      setOverlay('没加载出来，再点一下「下一张」试试', true);
+      console.warn('抽图失败：', err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function selectMode(newMode) {
+    if (loading || newMode === mode) return;
+
+    mode = newMode;
+    sourceEl.textContent = SOURCE_LABELS[mode];
+    modeBtns.forEach((btn) => {
+      const active = btn.dataset.mode === newMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    img.classList.remove('visible', 'dim');
+    img.hidden = true;
+    img.removeAttribute('src');
+
+    showNext();
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => selectMode(btn.dataset.mode));
+  });
+
+  nextBtn.addEventListener('click', showNext);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      showNext();
+    }
+  });
+
+  sourceEl.textContent = SOURCE_LABELS[mode];
+  showNext();
+})();
+</script>
+</body>
+</html>
