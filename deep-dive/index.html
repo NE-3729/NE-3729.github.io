@@ -228,9 +228,23 @@
     }
   }
 
+  /* 左上角返回箭头：跟分数同一行、同一字体字号，点击回主站 */
+  var backBox = { x: 0, y: 0, w: 0, h: 0 };
+  function drawBack() {
+    var pad = Math.round(W * 0.04);
+    var top = Math.round(H * 0.075);
+    var size = Math.round(Math.max(13, H * 0.028));
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = COL_DIM;
+    ctx.font = '600 ' + size + 'px ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillText('\u2190', pad, top);
+    backBox = { x: 0, y: top - 16, w: pad + size * 2.4, h: size + 32 };
+  }
+
   function drawScore() {
     var pad = Math.round(W * 0.04);
-    var top = Math.round(H * 0.055);
+    var top = Math.round(H * 0.075);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
     ctx.fillStyle = COL_DIM;
@@ -355,6 +369,7 @@
     drawGround();
     drawObstacles();
     drawWhale();
+    drawBack();
     drawScore();
     drawOverlay();
 
@@ -368,6 +383,11 @@
   var EDGE_ZONE = 30;
   function onPress(e) {
     var x = (typeof e.clientX === 'number') ? e.clientX : 0;
+    var y = (typeof e.clientY === 'number') ? e.clientY : 0;
+    if (x >= backBox.x && x <= backBox.x + backBox.w && y >= backBox.y && y <= backBox.y + backBox.h) {
+      location.href = '/';
+      return;
+    }
     if (x < EDGE_ZONE) return;
     jump();
   }
