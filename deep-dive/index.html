@@ -361,7 +361,14 @@
     requestAnimationFrame(loop);
   }
 
+  /* 左边缘留出 ~30px 给 iOS 的「从屏幕左侧向右滑」返回手势：
+     这一带不拦截事件、也不触发跳跃，否则手势会被 preventDefault 吃掉 */
+  var EDGE_ZONE = 30;
   function onPress(e) {
+    var x = (e.touches && e.touches.length)
+      ? e.touches[0].clientX
+      : (typeof e.clientX === 'number' ? e.clientX : 0);
+    if (x < EDGE_ZONE) return;
     if (e && e.cancelable) e.preventDefault();
     jump();
   }
