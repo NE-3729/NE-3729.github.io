@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a1511">
-<title>随机图 · 随机动漫 / 原神CosPlay</title>
+<title>随机图 · 随机动漫 / 趣味表情 / 原神Cos</title>
 <style>
   :root {
     --paper: #1a1511;
@@ -57,10 +57,9 @@
   .topbar {
     flex-shrink: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 40px;
+    gap: 10px;
   }
 
   .brand {
@@ -76,8 +75,9 @@
 
   .modes {
     display: flex;
-    align-items: center;
     gap: 2px;
+    width: 100%;
+    max-width: 360px;
     padding: 3px;
     background: var(--paper-soft);
     border: 1px solid var(--line);
@@ -88,6 +88,8 @@
     appearance: none;
     -webkit-appearance: none;
     cursor: pointer;
+    flex: 1 1 0;
+    min-width: 0;
     border: 0;
     background: transparent;
     color: var(--ink);
@@ -95,7 +97,7 @@
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-    padding: 8px 12px;
+    padding: 8px 6px;
     min-height: 36px;
     border-radius: 999px;
     touch-action: manipulation;
@@ -198,10 +200,10 @@
   .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   /* ---------- 小屏 / 横屏适配 ---------- */
-  @media (max-width: 380px) {
-    .brand { font-size: 16px; }
-    .modes { gap: 0; padding: 3px; }
-    .mode-btn { font-size: 12px; padding: 8px 10px; }
+  @media (max-width: 420px) {
+    .brand { font-size: 17px; }
+    .modes { gap: 2px; }
+    .mode-btn { font-size: 12px; padding: 8px 6px; min-height: 34px; }
   }
 
   @media (max-width: 340px) {
@@ -209,14 +211,15 @@
       padding-left: calc(10px + env(safe-area-inset-left, 0px));
       padding-right: calc(10px + env(safe-area-inset-right, 0px));
     }
-    .brand { font-size: 14px; }
-    .mode-btn { font-size: 11px; padding: 7px 8px; min-height: 34px; }
+    .brand { font-size: 16px; }
+    .mode-btn { font-size: 11px; padding: 7px 4px; min-height: 32px; }
   }
 
   @media (max-height: 560px) {
     .app { gap: 8px; }
-    .topbar { min-height: 36px; }
-    .mode-btn { min-height: 34px; padding: 6px 12px; }
+    .topbar { gap: 8px; }
+    .brand { font-size: 16px; }
+    .mode-btn { min-height: 32px; padding: 6px 6px; }
     .btn { min-height: 46px; padding: 10px 20px; font-size: 16px; }
   }
 
@@ -231,7 +234,8 @@
       <h1 class="brand">Random Gallery</h1>
       <div class="modes" role="group" aria-label="图片类别">
         <button class="mode-btn active" type="button" data-mode="anime" aria-pressed="true">随机动漫</button>
-        <button class="mode-btn" type="button" data-mode="cosplay" aria-pressed="false">原神CosPlay</button>
+        <button class="mode-btn" type="button" data-mode="bq" aria-pressed="false">趣味表情</button>
+        <button class="mode-btn" type="button" data-mode="cosplay" aria-pressed="false">原神Cos</button>
       </div>
     </header>
 
@@ -252,12 +256,17 @@
 (() => {
   const SOURCES = {
     anime: [
-      { name: '樱道随机图', kind: 'image', url: 'https://www.dmoe.cc/random.php' },
-      { name: '岁次元随机图', kind: 'image', url: 'https://t.alcy.cc/moez' },
-      { name: '小小API 随机二次元', kind: 'json', url: 'https://v2.xxapi.cn/api/randomAcgPic?type=pc&return=json' },
+      { name: 'UApiPro', kind: 'image', url: 'https://uapis.cn/api/v1/random/image?category=mobile_wallpaper' },
+      { name: 'UApiPro', kind: 'image', url: 'https://uapis.cn/api/v1/random/image?category=ai_drawing' },
+      { name: '岁次元', kind: 'image', url: 'https://t.alcy.cc/moez' },
+      { name: '小小', kind: 'json', url: 'https://v2.xxapi.cn/api/randomAcgPic?type=pc&return=json' },
+      { name: '樱道', kind: 'image', url: 'https://www.dmoe.cc/random.php' },
+    ],
+    bq: [
+      { name: 'UApiPro', kind: 'image', url: 'https://uapis.cn/api/v1/random/image?category=bq' },
     ],
     cosplay: [
-      { name: '小小API 原神 Cosplay', kind: 'json', url: 'https://v2.xxapi.cn/api/yscos?return=json' },
+      { name: '小小', kind: 'json', url: 'https://v2.xxapi.cn/api/yscos?return=json' },
     ],
   };
 
@@ -278,7 +287,8 @@
   let loading = false;
 
   const SOURCE_LABELS = {
-    anime: '图源：樱道、岁次元、小小',
+    anime: '图源：UApiPro、岁次元、小小、樱道',
+    bq: '图源：UApiPro',
     cosplay: '图源：小小',
   };
 
@@ -366,16 +376,17 @@
     throw lastError || new Error('全部图源都失败了');
   }
 
-  async function loadCosplay() {
-    const source = SOURCES.cosplay[0];
+  async function loadSingle(modeName) {
+    const source = SOURCES[modeName][0];
     let lastError = null;
+    const attempts = modeName === 'cosplay' ? 3 : 2;
 
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       try {
         return await loadOne(source);
       } catch (err) {
         lastError = err;
-        if (attempt < 2) await sleep(400);
+        if (attempt < attempts - 1) await sleep(300);
       }
     }
     throw lastError || new Error('图源加载失败');
@@ -390,7 +401,7 @@
 
     try {
       if (mode === 'anime') await loadAnime();
-      else await loadCosplay();
+      else await loadSingle(mode);
 
       img.hidden = false;
       img.classList.remove('dim');
